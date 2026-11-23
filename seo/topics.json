@@ -77,7 +77,12 @@
       "intent": "informational",
       "audience": "Independent producers and engineers",
       "priority": 6,
-      "status": "ready"
+      "status": "published",
+      "slug": "how-producers-can-manage-feedback-and-revisions",
+      "generatedTitle": "How Producers Can Manage Feedback and Revisions",
+      "excerpt": "A practical, music-first workflow for producers to capture feedback, manage revisions and deliver clear deliveries so projects keep moving.",
+      "publishedAt": "2026-11-23",
+      "model": "gpt-5-mini"
     },
     {
       "id": "dropbox-alternatives",
