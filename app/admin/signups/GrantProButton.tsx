@@ -5,14 +5,18 @@ import { useRouter } from 'next/navigation';
 import directory from './signups.module.css';
 
 // B06: owner-only button that gives a Free workspace six months of Pro.
+// With `resend`, it retries the thank-you email for an existing grant: the
+// route returns that grant unchanged and never creates or extends one.
 export default function GrantProButton({
   accountId,
   recipientUserId,
   workspaceName,
+  resend = false,
 }: {
   accountId: string;
   recipientUserId: string;
   workspaceName: string;
+  resend?: boolean;
 }) {
   const router = useRouter();
   const [state, setState] = useState<'idle' | 'confirm' | 'saving'>('idle');
@@ -33,7 +37,11 @@ export default function GrantProButton({
         setState('idle');
         return;
       }
-      setMessage(body.notified ? 'Pro granted. They have been emailed.' : 'Pro granted. The email did not send.');
+      if (resend) {
+        setMessage(body.notified ? 'Email sent.' : 'The email still did not send. Try again later.');
+      } else {
+        setMessage(body.notified ? 'Pro granted. They have been emailed.' : 'Pro granted. The email did not send; you can resend it.');
+      }
       setState('idle');
       router.refresh();
     } catch {
@@ -45,11 +53,12 @@ export default function GrantProButton({
   return (
     <span className={directory.grant}>
       {state === 'idle' && (
-        <button type="button" className={directory.grantBtn} onClick={() => setState('confirm')}>
-          Grant 6 months Pro
+        <button type="button" className={directory.grantBtn} onClick={() => (resend ? grant() : setState('confirm'))}>
+          {resend ? 'Resend thank-you email' : 'Grant 6 months Pro'}
         </button>
       )}
-      {state !== 'idle' && (
+      {state === 'saving' && resend && <span>Sending…</span>}
+      {state !== 'idle' && !resend && (
         <>
           <span>Give {workspaceName} Pro for six months?</span>
           <button type="button" className={directory.grantBtn} onClick={grant} disabled={state === 'saving'}>
