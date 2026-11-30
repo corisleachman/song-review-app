@@ -10303,3 +10303,10 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - `app/sitemap.ts` now lists every published guide from `seo/topics.json`, using its publish date as `lastModified`. New guides reach the sitemap without a manual edit.
   - Files changed: `public/blog/how-producers-can-manage-feedback-and-revisions.html`, `public/blog/index.html`, `seo/topics.json`, `scripts/generate-seo-article.mjs`, `app/sitemap.ts`, `tests/sitemap-blog.test.mjs`.
   - Notes: 678 unit tests and `tsc` pass. User Preview check 30 Nov.
+
+- 30 November 2026: Made the Pro grant and new-signup alert emails readable (PR #192).
+  - What changed:
+    - Both emails now put each paragraph in the email shell's own table rows (`paragraphHtml`, now exported from `lib/emailTemplates.ts`), so the text uses the shell's light body colour instead of dark default text on the dark background.
+    - The Pro grant email always loads its logo and links from `https://www.song-room.live`. Before, an email sent from a Preview deployment pointed at the login-protected Preview URL, so the logo was broken.
+  - Files changed: `lib/emailTemplates.ts`, `lib/promotionalGrants.ts`, `lib/ownerSignupAlert.ts`, `tests/promotional-grants.test.mjs`, `tests/owner-signup-alert.test.mjs`.
+  - Notes: 680 unit tests and `tsc` pass. User approved the rendered previews 30 Nov.
