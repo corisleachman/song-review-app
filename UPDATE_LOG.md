@@ -10310,3 +10310,8 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - The Pro grant email always loads its logo and links from `https://www.song-room.live`. Before, an email sent from a Preview deployment pointed at the login-protected Preview URL, so the logo was broken.
   - Files changed: `lib/emailTemplates.ts`, `lib/promotionalGrants.ts`, `lib/ownerSignupAlert.ts`, `tests/promotional-grants.test.mjs`, `tests/owner-signup-alert.test.mjs`.
   - Notes: 680 unit tests and `tsc` pass. User approved the rendered previews 30 Nov.
+
+- 30 November 2026: Dependency updates (PR #181, Dependabot minor-and-patch group).
+  - What changed: `@supabase/supabase-js` 2.118.0 → 2.119.0, `@vercel/speed-insights` → 2.1.0, `@eslint/eslintrc` → 3.3.7, `@playwright/test` → 1.65.1.
+  - Files changed: `package.json`, `package-lock.json`.
+  - Notes: CI green. User checked Google sign-in, dashboard and song loading, playback, commenting and sign-out on the Preview on 30 Nov. After merging with clone-clean, 684 unit tests and `tsc` pass.
