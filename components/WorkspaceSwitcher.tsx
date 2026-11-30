@@ -240,11 +240,11 @@ export default function WorkspaceSwitcher({
             onClick={() => setOpen(value => !value)}
             aria-expanded={open}
             aria-controls="mobile-workspace-switcher"
-            aria-label={`Current workspace: ${workspaceName}. Tap to switch workspace.`}
           >
             <div className={styles.mobileButtonLeft}>
               <span className={styles.mobileEyebrow}>Workspace</span>
               <span className={styles.mobileName}>{workspaceName}</span>
+              <span className={styles.srOnly}>. Current workspace, tap to switch</span>
             </div>
             <div className={styles.mobileButtonChevron}>
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -289,7 +289,6 @@ export default function WorkspaceSwitcher({
         ref={railButtonRef}
         onClick={() => setOpen(value => !value)}
         aria-expanded={open}
-        aria-label={`Current workspace: ${workspaceName}${roleLabel ? `, ${roleLabel}` : ''}`}
         title={`Current workspace: ${workspaceName}${roleLabel ? ` (${roleLabel})` : ''}`}
       >
         <span className={styles.railMark} aria-hidden="true">
@@ -299,6 +298,7 @@ export default function WorkspaceSwitcher({
             getWorkspaceInitial(workspaceName)
           )}
         </span>
+        <span className={styles.srOnly}>Current workspace: {workspaceName}{roleLabel ? ', ' : ''}</span>
         {roleLabel && <span className={styles.railRole}>{roleLabel}</span>}
       </button>
       {open && renderPanel()}

@@ -653,13 +653,13 @@
   gap: 4px;
   min-width: 0;
 }
-.actionsPanelTitle { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: rgba(244,237,228,0.35); }
+.actionsPanelTitle { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: rgba(244,237,228,0.58); }
 .sectionHeaderSubtle {
   font-size: 0.76rem;
-  color: rgba(255,255,255,0.38);
+  color: rgba(255,255,255,0.58);
   line-height: 1.35;
 }
-.pendingBadge { font-size: 0.75rem; color: rgba(244,237,228,0.35); }
+.pendingBadge { font-size: 0.75rem; color: rgba(244,237,228,0.58); }
 .actionContextCard {
   display: flex;
   flex-direction: column;
@@ -1135,7 +1135,7 @@
 }
 .commentsEyebrow,
 .composerLabel {
-  color: rgba(244,237,228,0.38);
+  color: rgba(244,237,228,0.58);
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.11em;
@@ -1380,7 +1380,7 @@
 .cancelBtn:hover { border-color: rgba(244,237,228,0.35); color: #F4EDE4; }
 
 .empty {
-  color: rgba(255,255,255,0.42);
+  color: rgba(255,255,255,0.58);
   font-size: 0.84rem;
   line-height: 1.6;
   padding: 18px 20px;
@@ -1518,7 +1518,7 @@
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: rgba(244,237,228,0.35);
+  color: rgba(244,237,228,0.58);
 }
 .adminCount {
   background: rgba(192,57,43,0.15);
@@ -1570,7 +1570,7 @@
 .taskList { display: flex; flex-direction: column; gap: 4px; }
 .taskEmpty {
   font-size: 0.8rem;
-  color: rgba(255,255,255,0.38);
+  color: rgba(255,255,255,0.58);
   margin: 6px 0;
   line-height: 1.5;
 }
@@ -1953,7 +1953,7 @@
   }
   .sectionHeaderSubtle {
     font-size: 0.74rem;
-    color: rgba(255,255,255,0.42);
+    color: rgba(255,255,255,0.58);
   }
   .pendingBadge,
   .adminCount {

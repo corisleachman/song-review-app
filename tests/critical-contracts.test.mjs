@@ -878,7 +878,7 @@ test('primary upload, navigation, and playlist controls use native buttons', () 
   assert.match(upload, /<button[^>]*className=\{styles\.dropMini\}/u);
   assert.match(upload, /<button[^>]*className=\{`\$\{styles\.thumb\} \$\{styles\.artSlot\}`\}/u);
   assertIncludesAll(upload, [
-    'aria-label="Choose audio tracks to upload"',
+    '<span className={styles.dropBig}>Drop your tracks here</span>',
     "aria-label={`${it.artPreview ? 'Replace' : 'Add'} cover for ${it.title || 'Untitled'}`}",
   ], 'keyboard-accessible upload controls');
 

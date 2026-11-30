@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectNoAxeViolations } from './axe-helper.mjs';
 
 // Silent PCM audio exercises real browser playback without hosted media or accounts.
 function silentWav(seconds = 4) {
@@ -309,4 +310,10 @@ test('closing a new comment restores focus to its opener', async ({ page }, test
   await page.getByRole('button', { name: 'Cancel', exact: true }).press('Enter');
   await expect(comment).toHaveCount(0);
   await expect(panel).toBeFocused();
+});
+
+test('version page has no WCAG 2.1 AA violations', async ({ page }) => {
+  await preparePlayer(page, false);
+  await page.waitForLoadState('networkidle');
+  await expectNoAxeViolations(page);
 });
