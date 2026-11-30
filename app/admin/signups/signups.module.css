@@ -21,11 +21,11 @@
 }
 
 .table thead th:first-child {
-  width: 42%;
+  width: 32%;
 }
 
 .table thead th:nth-child(2) {
-  width: 19%;
+  width: 14%;
 }
 
 .workspaces {
@@ -53,6 +53,7 @@
 }
 
 @media (max-width: 600px) {
+
   .table th,
   .table td {
     padding: 10px 6px;
@@ -63,24 +64,80 @@
   }
 }
 
-.grant {
+.workspaceRow {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 6px;
-  font-size: 0.8125rem;
+  justify-content: space-between;
+  gap: 8px 16px;
 }
 
-.grantBtn,
+.workspaceInfo {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.workspaceAction {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 0 1 auto;
+  max-width: 60%;
+  margin-left: auto;
+}
+
+.grant {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Primary call to action: brand red so it stands apart from the row text. */
+.grantBtn {
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.grantBtn:hover:not(:disabled) {
+  background: var(--color-primary-bright);
+  border-color: var(--color-primary-bright);
+}
+
 .grantCancel {
   min-height: 32px;
-  padding: 4px 10px;
+  padding: 6px 12px;
   border: 1px solid var(--color-border-mid);
   background: transparent;
-  color: inherit;
-  font: inherit;
+  color: var(--color-text-secondary);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   cursor: pointer;
+}
+
+.grantCancel:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.grantBtn:focus-visible,
+.grantCancel:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
 }
 
 .grantBtn:disabled,
@@ -89,9 +146,35 @@
   opacity: 0.7;
 }
 
-.grantNote {
-  display: block;
-  margin-top: 4px;
-  color: var(--color-text-secondary);
+.grantQuestion,
+.grantStatus {
   font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.grantNote {
+  padding: 2px 8px;
+  border: 1px solid var(--color-primary-readable);
+  color: var(--color-primary-readable);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 600px) {
+  .workspaceRow {
+    flex-wrap: wrap;
+  }
+
+  .workspaceAction {
+    max-width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+
+  .grant {
+    justify-content: flex-start;
+  }
+
+  .grantBtn {
+    white-space: normal;
+  }
 }

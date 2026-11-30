@@ -111,13 +111,14 @@ export default async function AdminSignupsPage({
                         {ownedWorkspaces.length ? (
                           <ul className={directory.workspaces} role="list">
                             {ownedWorkspaces.map(workspace => (
-                              <li key={workspace.id}>
-                                {workspace.name} <span className={directory.plan}>{workspace.plan}</span>
+                              <li key={workspace.id} className={directory.workspaceRow}>
+                                <span className={directory.workspaceInfo}>
+                                  {workspace.name} <span className={directory.plan}>{workspace.plan}</span>
+                                </span>
                                 {activeGrants.has(workspace.id) ? (
-                                  <>
+                                  <span className={directory.workspaceAction}>
                                     <span className={directory.grantNote}>
-                                      Promotional Pro until {formatGrantDate(activeGrants.get(workspace.id)!.expiresAt)}
-                                      {!activeGrants.get(workspace.id)!.notified && '. Thank-you email not sent yet.'}
+                                      Promo Pro until {formatGrantDate(activeGrants.get(workspace.id)!.expiresAt)}
                                     </span>
                                     {!activeGrants.get(workspace.id)!.notified && (
                                       <GrantProButton
@@ -127,9 +128,11 @@ export default async function AdminSignupsPage({
                                         resend
                                       />
                                     )}
-                                  </>
+                                  </span>
                                 ) : !grants.error && workspace.plan === 'free' && !workspace.stripe_subscription_id ? (
-                                  <GrantProButton accountId={workspace.id} recipientUserId={user.id} workspaceName={workspace.name} />
+                                  <span className={directory.workspaceAction}>
+                                    <GrantProButton accountId={workspace.id} recipientUserId={user.id} workspaceName={workspace.name} />
+                                  </span>
                                 ) : null}
                               </li>
                             ))}

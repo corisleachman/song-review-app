@@ -54,22 +54,22 @@ export default function GrantProButton({
     <span className={directory.grant}>
       {state === 'idle' && (
         <button type="button" className={directory.grantBtn} onClick={() => (resend ? grant() : setState('confirm'))}>
-          {resend ? 'Resend thank-you email' : 'Grant 6 months Pro'}
+          {resend ? 'Resend email' : 'Grant 6 months Pro'}
         </button>
       )}
       {state === 'saving' && resend && <span>Sending…</span>}
       {state !== 'idle' && !resend && (
         <>
-          <span>Give {workspaceName} Pro for six months?</span>
+          <span className={directory.grantQuestion}>Give {workspaceName} six months of Pro?</span>
           <button type="button" className={directory.grantBtn} onClick={grant} disabled={state === 'saving'}>
-            {state === 'saving' ? 'Granting…' : 'Yes, grant Pro'}
+            {state === 'saving' ? 'Granting…' : 'Yes, grant'}
           </button>
           <button type="button" className={directory.grantCancel} onClick={() => setState('idle')} disabled={state === 'saving'}>
             Cancel
           </button>
         </>
       )}
-      {message && <span role="status">{message}</span>}
+      {message && <span role="status" className={directory.grantStatus}>{message}</span>}
     </span>
   );
 }
