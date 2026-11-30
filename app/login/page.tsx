@@ -445,9 +445,12 @@ function LoginContent() {
     <div className={`${styles.root} ${emailAuthEnabled ? styles.emailAuthRoot : ''}`}>
       {/* Background slides */}
       <div className={styles.bg} aria-hidden="true">
+        {/* The new photo sits underneath at full opacity and the previous one
+            fades out on top. A freshly mounted slide can't transition from 0,
+            so putting the new one on top made it appear instantly. */}
         {(previousBgIndex === null || previousBgIndex === bgIndex
           ? [bgIndex]
-          : [previousBgIndex, bgIndex]
+          : [bgIndex, previousBgIndex]
         ).map(i => (
           <div
             key={i}
