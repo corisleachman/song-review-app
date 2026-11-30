@@ -30,3 +30,11 @@ test('no stylesheet asks for the unloaded Outfit font', () => {
     assert.doesNotMatch(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), /'Outfit'/, file);
   }
 });
+
+test('login background photos are served by the app, not GitHub', () => {
+  const login = readFileSync(new URL('../app/login/page.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(login, /raw\.githubusercontent\.com/);
+  const paths = [...login.matchAll(/'(\/login-backgrounds\/[^']+)'/g)].map(m => m[1]);
+  assert.equal(paths.length, 6);
+  for (const path of paths) assert.ok(existsSync(new URL(`../public${path}`, import.meta.url)), `${path} is missing`);
+});

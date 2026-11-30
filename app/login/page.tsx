@@ -61,13 +61,14 @@ const SVG_PATHS = [
   { y: 144, d: "M487.6000000000001 24.0V164.0H523.6000000000001V114.0H524.0000000000001C526.0000000000001 114.0 526.0000000000001 114.4 526.0000000000001 117.19999999999999V135.2C526.0000000000001 146.0 526.2 155.2 528.0000000000001 164.0H564.0000000000001C562.2 155.4 562.0000000000001 146.2 562.0000000000001 135.6V134.0C562.0000000000001 112.6 550.0000000000001 99.6 541.6000000000001 99.6V97.2C550.2 97.2 562.0000000000001 85.8 562.0000000000001 62.39999999999999V61.39999999999999C562.0000000000001 36.0 548.2 24.0 524.4000000000001 24.0ZM523.6000000000001 55.19999999999999H524.0000000000001C526.0000000000001 55.19999999999999 526.0000000000001 55.599999999999994 526.0000000000001 58.19999999999999V79.6C526.0000000000001 82.39999999999999 526.0000000000001 82.8 524.0000000000001 82.8H523.6000000000001Z", len: 788, delay: 0.056 },
 ];
 
+// Served from public/ so sign-in doesn't depend on GitHub or the private main branch.
 const BG_IMAGES = [
-  'https://raw.githubusercontent.com/corisleachman/song-review-app/main/wireframes/Song%20Room%20Branding/song%20room%20bg%20-%20person1%20Large.jpeg',
-  'https://raw.githubusercontent.com/corisleachman/song-review-app/main/wireframes/Song%20Room%20Branding/song%20room%20bg%20-%20person2%20Large.jpeg',
-  'https://raw.githubusercontent.com/corisleachman/song-review-app/main/wireframes/Song%20Room%20Branding/song%20room%20bg%20-%20person3%20Large.jpeg',
-  'https://raw.githubusercontent.com/corisleachman/song-review-app/main/wireframes/Song%20Room%20Branding/song%20room%20bg%20-%20person4%20Large.jpeg',
-  'https://raw.githubusercontent.com/corisleachman/song-review-app/main/wireframes/Song%20Room%20Branding/song%20room%20bg%20-%20person5%20Large.jpeg',
-  'https://raw.githubusercontent.com/corisleachman/song-review-app/main/wireframes/Song%20Room%20Branding/song%20room%20bg%20-%20person6%20Large.jpeg',
+  '/login-backgrounds/person1.jpeg',
+  '/login-backgrounds/person2.jpeg',
+  '/login-backgrounds/person3.jpeg',
+  '/login-backgrounds/person4.jpeg',
+  '/login-backgrounds/person5.jpeg',
+  '/login-backgrounds/person6.jpeg',
 ];
 
 function LoginContent() {
@@ -444,9 +445,12 @@ function LoginContent() {
     <div className={`${styles.root} ${emailAuthEnabled ? styles.emailAuthRoot : ''}`}>
       {/* Background slides */}
       <div className={styles.bg} aria-hidden="true">
+        {/* The new photo sits underneath at full opacity and the previous one
+            fades out on top. A freshly mounted slide can't transition from 0,
+            so putting the new one on top made it appear instantly. */}
         {(previousBgIndex === null || previousBgIndex === bgIndex
           ? [bgIndex]
-          : [previousBgIndex, bgIndex]
+          : [bgIndex, previousBgIndex]
         ).map(i => (
           <div
             key={i}
