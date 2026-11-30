@@ -13,8 +13,8 @@ const user = { id: 'user-a', email: 'new@example.test', displayName: 'New User',
 const membership = (account_id, role = 'owner') => ({ account_id, user_id: user.id, role, joined_at: '2026-01-01T00:00:00Z' });
 const workspace = id => ({ id, name: 'Existing workspace', plan: 'free', notification_mode: 'all_members' });
 
-function harness({ concurrentReads = 1, memberships = [], accounts = [], activeId = null, failMembership = false, rpcError = null, invalidRpc = null, profileError = null, existingProfile = null } = {}) {
-  const state = { memberships: [...memberships], accounts: [...accounts], referrals: [], rpcCalls: [], profilePayloads: [], tableWrites: [], reads: [] };
+function harness({ concurrentReads = 1, memberships = [], accounts = [], activeId = null, failMembership = false, rpcError = null, invalidRpc = null, profileError = null, existingProfile = null, insertOnlyLoses = false } = {}) {
+  const state = { alerts: [], memberships: [...memberships], accounts: [...accounts], referrals: [], rpcCalls: [], profilePayloads: [], tableWrites: [], reads: [] };
   let membershipReads = 0; let release;
   const gate = new Promise(resolve => { release = resolve; });
   let serial = Promise.resolve();
@@ -24,11 +24,12 @@ function harness({ concurrentReads = 1, memberships = [], accounts = [], activeI
       const q = {
         select() { return q; }, eq(k, v) { filters.push(row => row[k] === v); return q; }, order() { return q; }, returns() { return q; },
         single() { single = true; return q; }, maybeSingle() { single = true; return q; },
-        upsert(value) { operation = 'upsert'; payload = value; state.profilePayloads.push(value); return q; },
+        upsert(value, options = {}) { operation = options.ignoreDuplicates ? 'insert-only' : 'upsert'; payload = value; state.profilePayloads.push(value); return q; },
         insert(value) { operation = 'insert'; payload = Array.isArray(value) ? value[0] : value; state.tableWrites.push(table); return q; },
         async then(resolve, reject) {
           try {
             if (table === 'profiles' && operation === 'read') { state.reads.push(table); return resolve({ data: existingProfile, error: null }); }
+            if (table === 'profiles' && operation === 'insert-only' && insertOnlyLoses) return resolve({ data: null, error: null });
             if (table === 'profiles') return resolve({ data: { ...payload, created_at: '2026-01-01' }, error: profileError });
             if (table === 'account_members' && operation === 'read') {
               state.reads.push(table);
@@ -79,6 +80,7 @@ function harness({ concurrentReads = 1, memberships = [], accounts = [], activeI
     '@/lib/plans': { normalizeAccountPlan: plan => plan ?? 'free', isMissingPlanColumnError: () => false },
     '@/lib/activeWorkspace': { readActiveWorkspaceCookie: async () => activeId, findValidActiveWorkspaceMembership: async (uid, id) => state.memberships.find(m => m.user_id === uid && m.account_id === id) ?? null },
     'next/headers': { cookies: async () => ({ get: () => undefined, delete() {} }) },
+    '@/lib/ownerSignupAlert': { scheduleOwnerSignupAlert: alert => { state.alerts.push(alert); } },
   };
   const source = ts.transpileModule(readFileSync(new URL('../lib/bootstrapAccount.ts', import.meta.url), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
@@ -151,4 +153,24 @@ test('changed Google details still refresh the profile when the caller prefers r
 test('canonical identity prefers profile reads by default', () => {
   const source = readFileSync(new URL('../lib/canonicalIdentity.ts', import.meta.url), 'utf8');
   assert.match(source, /options\?\.preferExistingProfile \?\? true/);
+});
+
+test('a brand-new profile reports exactly one owner signup alert', async () => {
+  const h = harness({ memberships: [membership('owned')], accounts: [workspace('owned')] });
+  await h.run(user);
+  assert.equal(h.state.alerts.length, 1);
+  assert.deepEqual({ ...h.state.alerts[0], createdAt: undefined }, { userId: user.id, email: user.email, displayName: user.displayName, createdAt: undefined });
+});
+test('a profile insert lost to a parallel first request sends no alert', async () => {
+  const h = harness({ insertOnlyLoses: true, memberships: [membership('owned')], accounts: [workspace('owned')] });
+  await h.run(user);
+  assert.equal(h.state.alerts.length, 0);
+});
+test('existing profiles never send a signup alert, on sign-in or ordinary requests', async () => {
+  const existingProfile = { id: user.id, email: user.email, display_name: user.displayName, avatar_url: null, created_at: '2026-01-01', updated_at: '2026-01-01' };
+  for (const prefer of [false, true]) {
+    const h = harness({ existingProfile, memberships: [membership('owned')], accounts: [workspace('owned')] });
+    await h.run(user, undefined, undefined, prefer);
+    assert.equal(h.state.alerts.length, 0);
+  }
 });

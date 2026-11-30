@@ -22,6 +22,7 @@ for (const [label, identity] of [
       'next/navigation': { notFound: () => { throw denied; } },
       'react/jsx-runtime': {},
       '@/lib/currentUser': { getCurrentAuthenticatedUser: async () => identity },
+      '@/lib/appOwner': { isAppOwner: user => Boolean(user?.emailConfirmed) && user?.email === ownerEmail },
       '@/lib/supabaseServer': {
         get supabaseServer() {
           assert.fail('Denied requests must never access privileged data.');

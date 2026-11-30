@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getCurrentAuthenticatedUser } from '@/lib/currentUser';
+import { isAppOwner } from '@/lib/appOwner';
 import { supabaseServer } from '@/lib/supabaseServer';
 import styles from '../feedback/feedback.module.css';
 import directory from './signups.module.css';
 
 export const dynamic = 'force-dynamic';
 
-const OWNER_EMAIL = 'corisleachman@googlemail.com';
 const PAGE_SIZE = 25;
 const MAX_SEARCH_LENGTH = 120;
 
@@ -30,7 +30,7 @@ export default async function AdminSignupsPage({
   searchParams: Promise<{ page?: string; q?: string }>;
 }) {
   const owner = await getCurrentAuthenticatedUser();
-  if (owner?.email?.trim().toLowerCase() !== OWNER_EMAIL || !owner.emailConfirmed) {
+  if (!isAppOwner(owner)) {
     notFound();
   }
 
