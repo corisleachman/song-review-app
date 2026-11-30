@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, Suspense } from 'react';
+import { rememberSongPreview } from '@/lib/songPreview';
 import { useRouter } from 'next/navigation';
 import { ActionStatus, getActionStatusLabel, getNextActionStatus, isOpenAction } from '@/lib/actionWorkflow';
 import { type AwaitingResponseState, getAwaitingResponseLabel, type SongActivityItem } from '@/lib/collaborationSignals';
@@ -1071,6 +1072,7 @@ function DashboardContent() {
     }
   ) {
     markSongSeen(song.id);
+    rememberSongPreview({ id: song.id, title: song.title, imageUrl: song.image_url ?? null });
 
     const targetVersionId = options?.versionId ?? song.latestVersionId;
     if (!targetVersionId) {
