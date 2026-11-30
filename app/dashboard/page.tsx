@@ -1102,8 +1102,8 @@ function DashboardContent() {
 
     navigator.mediaSession.metadata = new MediaMetadata({
       title: song.title,
-      artist: 'Polite Rebels',
-      album: 'Song Review',
+      artist: workspaceName ?? '',
+      album: 'Song Room',
       artwork,
     });
 

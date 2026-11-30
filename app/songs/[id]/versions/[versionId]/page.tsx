@@ -562,6 +562,9 @@ function VersionPageInner() {
   const [identity, setIdentity] = useState('');
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [workspaceNameForNav, setWorkspaceNameForNav] = useState('');
+  // The workspace name stands in for the artist (hero and lock-screen player).
+  const workspaceNameRef = useRef('');
+  workspaceNameRef.current = workspaceNameForNav;
   const [membershipRoleForNav, setMembershipRoleForNav] = useState<'owner' | 'member' | null>(null);
   const [showMobileWorkspaceSwitcher, setShowMobileWorkspaceSwitcher] = useState(false);
   const mobileWorkspaceButtonRef = useRef<HTMLButtonElement>(null);
@@ -1889,9 +1892,9 @@ function VersionPageInner() {
           ? [{ src: songImageRef.current, sizes: '512x512', type: 'image/jpeg' }]
           : [];
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: songTitleRef.current || 'Rebel HQ',
-          artist: 'Polite Rebels',
-          album: 'Rebel HQ',
+          title: songTitleRef.current || 'Song Room',
+          artist: workspaceNameRef.current,
+          album: 'Song Room',
           artwork,
         });
         navigator.mediaSession.setActionHandler('play', () => ws.play());
@@ -2971,7 +2974,7 @@ function VersionPageInner() {
                 )}
               </div>
               <h1 className={styles.heroTitle}>{song?.title}</h1>
-              <p className={styles.heroArtist}>Polite Rebels</p>
+              {workspaceNameForNav && <p className={styles.heroArtist}>{workspaceNameForNav}</p>}
               {versionMeta.length > 0 && (
                 <div className={styles.heroVersionMeta}>
                   {versionMeta.map((item, index) => (
