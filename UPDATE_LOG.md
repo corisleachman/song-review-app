@@ -10342,3 +10342,12 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - The underlying payload time is unchanged and is tracked under B17.
   - Files changed: `app/songs/[id]/versions/[versionId]/VersionPageSkeleton.tsx`, `app/songs/[id]/versions/[versionId]/versionSkeleton.module.css`, `app/songs/[id]/versions/[versionId]/loading.tsx`, `app/songs/[id]/versions/[versionId]/page.tsx`, `app/songs/[id]/versions/[versionId]/version.module.css`, `app/dashboard/page.tsx`, `lib/songPreview.ts`, `tests/version-page-loading.test.mjs`.
   - Notes: 687 unit tests, `tsc` and the song-player browser tests on desktop and mobile pass. User checked the Preview on 30 Nov ("Opening a song feels much faster").
+
+- 30 November 2026: Show the band (workspace) name as the artist (PR #196).
+  - What changed:
+    - The song page used to hard-code "Polite Rebels", the owner's band, under the song title, so every user saw it. The lock-screen player did the same from the song page and the dashboard, with "Rebel HQ" as the album.
+    - All of these now use the workspace name, which is the band name (set in Settings → Workspace). The lock-screen album is "Song Room".
+    - New workspaces start with an automatic "<name>'s Workspace" name. That name is not shown as an artist (`lib/artistName.ts`) until the owner renames the workspace.
+    - The workspace name field's placeholder is now "e.g. My band" instead of "Rebel HQ".
+  - Files changed: `lib/artistName.ts`, `app/songs/[id]/versions/[versionId]/page.tsx`, `app/dashboard/page.tsx`, `app/settings/workspace/page.tsx`, `tests/no-hardcoded-artist.test.mjs`.
+  - Notes: 690 unit tests, `tsc`, CI and the song-player and signed-in accessibility browser tests pass. The user renamed the test workspace on the Preview and confirmed the band name shows under the song title on 30 Nov. Production's workspace is already named "Polite Rebels".
