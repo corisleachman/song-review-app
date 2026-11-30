@@ -2698,3 +2698,12 @@ See `TIER_SIGNUP_AND_UPGRADE_JOURNEY.md` for the route contract, acceptance crit
   - signed-in pages pass an automated WCAG 2.1 AA scan, and the new B52 browser tests keep them there
   - public song sharing and public comment moderation are owner-only; playlists stay open to members (`PERMISSIONS_MODEL.md`)
 - Remaining L6: hosted signed-in role matrix, Supabase provider waits (SU-550614/SU-552619), VoiceOver and physical iPad, B43 staging webhook hosting, B06 owner directory
+
+## 2026-11-30 — B06 owner signup alerts and promotional Pro (PR #190)
+
+- Slice / change name: B06 application-owner admin (signup directory, new-account alerts, six-month promotional Pro grants)
+- Status: L6. User Preview pass on 30 Nov; database change live on staging and Production.
+- Outcome:
+  - the app owner is emailed once for every new account and can find it in `/admin/signups`
+  - the app owner can give a Free beta workspace six months of Pro in one click; it ends automatically and never overrides a paid plan
+- Remaining: confirm the first real signup alert after release

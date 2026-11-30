@@ -10286,3 +10286,12 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
 - Updated `tests/current-user-boundary.test.mjs` to verify email confirmation comes from the Auth user record for B06.
 
 - 15 November 2026: Formatted B06 signups as one table row per account in `app/admin/signups/page.tsx` and `signups.module.css`.
+
+- 30 November 2026: B06 owner signup alerts and six-month promotional Pro grants (PR #190, includes the #178 directory).
+  - What changed:
+    - New-account alert: the app owner gets one email per new Song Room account, sent only from Production and only by the request that created the profile (Resend idempotency key `owner-signup/<userId>`). It can be turned off with `OWNER_SIGNUP_ALERTS_ENABLED=false`.
+    - `/admin/signups` shows a brand-red "Grant 6 months Pro" button beside each Free workspace that has no paid subscription. After confirmation, the database moves the workspace to Pro and records the grant in one transaction. The recipient gets a thank-you email once (key `promo-grant/<grantId>`), with a resend option if it fails.
+    - A daily pg_cron job (`expire-promotional-grants`, 03:17 UTC) returns expired grants to Free unless the workspace now pays. The Stripe webhook restores promotional Pro when a paid subscription ends early, including on Stripe retries.
+    - Database: migration `20261130160000_promotional_pro_grants.sql` (`promotional_grants` table and `grant_promotional_pro`, `expire_promotional_grants`, `restore_promotional_plan`, all service-role only). Applied to staging (functional test rolled back) and Production on 30 Nov.
+  - Files changed: `lib/appOwner.ts`, `lib/ownerSignupAlert.ts`, `lib/promotionalGrants.ts`, `lib/bootstrapAccount.ts`, `app/admin/signups/page.tsx`, `app/admin/signups/GrantProButton.tsx`, `app/admin/signups/signups.module.css`, `app/api/admin/grants/route.ts`, `app/api/stripe/webhook/route.ts`, `supabase/migrations/20261130160000_promotional_pro_grants.sql`, `tests/owner-signup-alert.test.mjs`, `tests/promotional-grants.test.mjs`, `tests/bootstrap-account.test.mjs`, `tests/api-access-boundaries.test.mjs`, `tests/signup-directory-access.test.mjs`, `LAUNCH_CHECKLIST.md`, `public-mvp-roadmap.md`.
+  - Notes: 676 unit tests, `tsc` and lint pass. User Preview check 30 Nov. The new-account alert is confirmed on the next real Production signup.
