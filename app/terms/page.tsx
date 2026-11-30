@@ -10,21 +10,6 @@ export default function TermsPage() {
   return (
     <>
       <style>{`
-        @font-face {
-          font-family: "ThunderLC";
-          src: url("https://raw.githubusercontent.com/corisleachman/song-review-app/main/wireframes/fonts/Thunder-LC.ttf") format("truetype");
-          font-weight: 700;
-          font-style: normal;
-          font-display: swap;
-        }
-        @font-face {
-          font-family: "ThunderLC";
-          src: url("https://raw.githubusercontent.com/corisleachman/song-review-app/main/wireframes/fonts/Thunder-LC.ttf") format("truetype");
-          font-weight: 900;
-          font-style: normal;
-          font-display: swap;
-        }
-        @import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap");
 
         .legal-nav {
           position: sticky; top: 0; z-index: 100;
