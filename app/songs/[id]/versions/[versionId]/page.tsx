@@ -1,6 +1,7 @@
 'use client';
 
 import { resumeNativeAudio } from '@/lib/resumeNativeAudio';
+import { artistNameFromWorkspace } from '@/lib/artistName';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
@@ -562,9 +563,10 @@ function VersionPageInner() {
   const [identity, setIdentity] = useState('');
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [workspaceNameForNav, setWorkspaceNameForNav] = useState('');
-  // The workspace name stands in for the artist (hero and lock-screen player).
+  // The workspace name is the band name, shown as the artist (hero and lock-screen player).
   const workspaceNameRef = useRef('');
-  workspaceNameRef.current = workspaceNameForNav;
+  const artistName = artistNameFromWorkspace(workspaceNameForNav);
+  workspaceNameRef.current = artistName;
   const [membershipRoleForNav, setMembershipRoleForNav] = useState<'owner' | 'member' | null>(null);
   const [showMobileWorkspaceSwitcher, setShowMobileWorkspaceSwitcher] = useState(false);
   const mobileWorkspaceButtonRef = useRef<HTMLButtonElement>(null);
@@ -2974,7 +2976,7 @@ function VersionPageInner() {
                 )}
               </div>
               <h1 className={styles.heroTitle}>{song?.title}</h1>
-              {workspaceNameForNav && <p className={styles.heroArtist}>{workspaceNameForNav}</p>}
+              {artistName && <p className={styles.heroArtist}>{artistName}</p>}
               {versionMeta.length > 0 && (
                 <div className={styles.heroVersionMeta}>
                   {versionMeta.map((item, index) => (

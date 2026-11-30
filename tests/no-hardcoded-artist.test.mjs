@@ -19,6 +19,16 @@ test('no app screen hard-codes the owner band as the artist', () => {
 
 test('the song page shows the workspace name as the artist', () => {
   const page = readFileSync(files[0], 'utf8');
-  assert.match(page, /\{workspaceNameForNav && <p className=\{styles\.heroArtist\}>\{workspaceNameForNav\}<\/p>\}/);
+  assert.match(page, /\{artistName && <p className=\{styles\.heroArtist\}>\{artistName\}<\/p>\}/);
   assert.match(page, /artist: workspaceNameRef\.current/);
+});
+
+test('an automatic "<name>\'s Workspace" name is not shown as the artist', async () => {
+  const source = readFileSync('lib/artistName.ts', 'utf8');
+  const fn = new Function(`${source.replace(/export /g, '').replace(/: string \| null \| undefined/, '').replace(/\): string \{/, ') {')}; return artistNameFromWorkspace;`)();
+  assert.equal(fn('Polite Rebels'), 'Polite Rebels');
+  assert.equal(fn("Coris Leachman's Workspace"), '');
+  assert.equal(fn('Coris’s workspace'), '');
+  assert.equal(fn('  '), '');
+  assert.equal(fn(null), '');
 });
