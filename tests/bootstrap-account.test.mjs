@@ -13,7 +13,7 @@ const user = { id: 'user-a', email: 'new@example.test', displayName: 'New User',
 const membership = (account_id, role = 'owner') => ({ account_id, user_id: user.id, role, joined_at: '2026-01-01T00:00:00Z' });
 const workspace = id => ({ id, name: 'Existing workspace', plan: 'free', notification_mode: 'all_members' });
 
-function harness({ concurrentReads = 1, memberships = [], accounts = [], activeId = null, failMembership = false, rpcError = null, invalidRpc = null, profileError = null } = {}) {
+function harness({ concurrentReads = 1, memberships = [], accounts = [], activeId = null, failMembership = false, rpcError = null, invalidRpc = null, profileError = null, existingProfile = null } = {}) {
   const state = { memberships: [...memberships], accounts: [...accounts], referrals: [], rpcCalls: [], profilePayloads: [], tableWrites: [], reads: [] };
   let membershipReads = 0; let release;
   const gate = new Promise(resolve => { release = resolve; });
@@ -23,11 +23,12 @@ function harness({ concurrentReads = 1, memberships = [], accounts = [], activeI
       let operation = 'read'; let payload; let single = false; const filters = [];
       const q = {
         select() { return q; }, eq(k, v) { filters.push(row => row[k] === v); return q; }, order() { return q; }, returns() { return q; },
-        single() { single = true; return q; },
+        single() { single = true; return q; }, maybeSingle() { single = true; return q; },
         upsert(value) { operation = 'upsert'; payload = value; state.profilePayloads.push(value); return q; },
         insert(value) { operation = 'insert'; payload = Array.isArray(value) ? value[0] : value; state.tableWrites.push(table); return q; },
         async then(resolve, reject) {
           try {
+            if (table === 'profiles' && operation === 'read') { state.reads.push(table); return resolve({ data: existingProfile, error: null }); }
             if (table === 'profiles') return resolve({ data: { ...payload, created_at: '2026-01-01' }, error: profileError });
             if (table === 'account_members' && operation === 'read') {
               state.reads.push(table);
@@ -133,4 +134,21 @@ test('first setup uses canonical user and existing workspace-name rules', async 
   const h = harness();
   await h.run(user);
   assert.deepEqual(h.state.rpcCalls, [{ name: 'ensure_initial_workspace_membership', args: { p_user_id: user.id, p_workspace_name: "New User's Workspace" } }]);
+});
+
+test('existing unchanged profile is read without a write when the caller prefers it', async () => {
+  const existingProfile = { id: user.id, email: user.email, display_name: user.displayName, avatar_url: null, created_at: '2026-01-01', updated_at: '2026-01-01' };
+  const h = harness({ existingProfile, memberships: [membership('owned')], accounts: [workspace('owned')] });
+  const result = await h.run(user, undefined, undefined, true);
+  assert.equal(result.profile.id, user.id); assert.deepEqual(h.state.profilePayloads, []);
+});
+test('changed Google details still refresh the profile when the caller prefers reads', async () => {
+  const existingProfile = { id: user.id, email: 'old@example.test', display_name: user.displayName, avatar_url: null, created_at: '2026-01-01', updated_at: '2026-01-01' };
+  const h = harness({ existingProfile, memberships: [membership('owned')], accounts: [workspace('owned')] });
+  await h.run(user, undefined, undefined, true);
+  assert.equal(h.state.profilePayloads.length, 1); assert.equal(h.state.profilePayloads[0].email, user.email);
+});
+test('canonical identity prefers profile reads by default', () => {
+  const source = readFileSync(new URL('../lib/canonicalIdentity.ts', import.meta.url), 'utf8');
+  assert.match(source, /options\?\.preferExistingProfile \?\? true/);
 });

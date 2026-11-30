@@ -31,7 +31,7 @@ async function openSwitcher(page) {
     return route.continue();
   });
   await page.goto('/dashboard');
-  const trigger = page.getByRole('button', { name: /^Current workspace: Workspace 1/ });
+  const trigger = page.getByRole('button', { name: /^(Current workspace: |Workspace )Workspace 1\b/ });
   await trigger.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: /^Workspace 2 / })).toBeVisible();

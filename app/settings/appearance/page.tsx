@@ -110,12 +110,14 @@ export default function AppearancePage() {
                 <div className={styles.colourInputRow}>
                   <input
                     type="color"
+                    aria-label={`${label} colour`}
                     value={theme[key]}
                     onChange={e => handleChange(key, e.target.value)}
                     className={styles.colourSwatch}
                   />
                   <input
                     type="text"
+                    aria-label={`${label} colour hex value`}
                     value={theme[key]}
                     onChange={e => handleChange(key, e.target.value)}
                     className={styles.textInput}

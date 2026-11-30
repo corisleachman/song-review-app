@@ -878,7 +878,7 @@ test('primary upload, navigation, and playlist controls use native buttons', () 
   assert.match(upload, /<button[^>]*className=\{styles\.dropMini\}/u);
   assert.match(upload, /<button[^>]*className=\{`\$\{styles\.thumb\} \$\{styles\.artSlot\}`\}/u);
   assertIncludesAll(upload, [
-    'aria-label="Choose audio tracks to upload"',
+    '<span className={styles.dropBig}>Drop your tracks here</span>',
     "aria-label={`${it.artPreview ? 'Replace' : 'Add'} cover for ${it.title || 'Untitled'}`}",
   ], 'keyboard-accessible upload controls');
 
@@ -1866,9 +1866,9 @@ test('workspace invitations remain behind the server-only database boundary', ()
 test('runtime image dependencies use the patched security releases', () => {
   const packageJson = JSON.parse(read('package.json'));
 
-  assert.equal(packageJson.dependencies.next, '15.5.28');
+  assert.equal(packageJson.dependencies.next, '15.5.29');
   assert.equal(packageJson.dependencies.sharp, '0.35.5');
-  assert.equal(packageJson.devDependencies['eslint-config-next'], '15.5.28');
+  assert.equal(packageJson.devDependencies['eslint-config-next'], '15.5.29');
   assert.equal(packageJson.overrides.sharp, '0.35.5');
 });
 

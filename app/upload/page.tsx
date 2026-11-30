@@ -248,7 +248,6 @@ export default function UploadPage() {
               onDragLeave={() => setDragging(false)}
               onDrop={onDrop}
               onClick={() => inputRef.current?.click()}
-              aria-label="Choose audio tracks to upload"
             >
               <span className={styles.dropBig}>Drop your tracks here</span>
               <span className={styles.dropSmall}>WAV, MP3, M4A · or click to browse</span>

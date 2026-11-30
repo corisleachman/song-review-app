@@ -76,7 +76,12 @@ export async function resolveCanonicalIdentity(timing?: RequestTiming, options?:
 
   if (!user) return null;
 
-  const bootstrapAccount = () => bootstrapAccountForUser(user, timing, undefined, options?.preferExistingProfile);
+  // Read the profile first and only write when Google details changed. Every
+  // signed-in request used to upsert the same profiles row, which made it the
+  // busiest write in the database and let parallel requests queue on its lock.
+  // Sign-in (app/auth/continue) still refreshes the row explicitly.
+  const preferExistingProfile = options?.preferExistingProfile ?? true;
+  const bootstrapAccount = () => bootstrapAccountForUser(user, timing, undefined, preferExistingProfile);
   const bootstrap = timing
     ? await timing.measure('account-bootstrap', bootstrapAccount)
     : await bootstrapAccount();

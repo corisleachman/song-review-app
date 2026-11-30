@@ -42,7 +42,7 @@
 }
 
 .workspaceEyebrow {
-  color: rgba(255,255,255,0.38);
+  color: rgba(255,255,255,0.58);
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -141,7 +141,7 @@
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
-  color: rgba(255,255,255,0.36);
+  color: rgba(255,255,255,0.58);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -190,7 +190,7 @@
 }
 
 .panelLabel {
-  color: rgba(255,255,255,0.3);
+  color: rgba(255,255,255,0.58);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.06em;
@@ -205,7 +205,7 @@
 }
 
 .sortLabel {
-  color: rgba(255,255,255,0.3);
+  color: rgba(255,255,255,0.58);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.04em;
@@ -622,7 +622,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: rgba(255,255,255,0.42);
+  color: rgba(255,255,255,0.58);
   font-size: 11px;
   min-width: 0;
   overflow: hidden;
@@ -921,12 +921,12 @@
   justify-content: center;
   gap: 6px;
   cursor: pointer;
-  color: rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.58);
   font-family: inherit;
   font-size: 11px;
   transition: border-color 0.15s, color 0.15s;
 }
-.cardGhost:hover { border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.4); }
+.cardGhost:hover { border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.85); }
 
 /* Empty state */
 .emptyState {
@@ -1013,7 +1013,7 @@
   border-radius: 0;
   border: 0.5px solid rgba(255,255,255,0.1);
   background: transparent;
-  color: rgba(255,255,255,0.35);
+  color: rgba(255,255,255,0.58);
   cursor: pointer;
   font-family: inherit;
   transition: all 0.15s;
@@ -1352,7 +1352,7 @@
 }
 .desktopGridCard .cardMetaPrimary {
   font-size: 10px !important;
-  color: rgba(255,255,255,0.4) !important;
+  color: rgba(255,255,255,0.58) !important;
   max-width: none !important;
 }
 .desktopGridCard .cardMetaComments {

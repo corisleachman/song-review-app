@@ -1,6 +1,6 @@
 # Song App Public MVP Roadmap
 
-> Current progress: [Launch checklist](LAUNCH_CHECKLIST.md). Updated 1 November 2026. This document retains historical detail; the checklist controls current stage status and priorities.
+> Current progress: [Launch checklist](LAUNCH_CHECKLIST.md). Updated 30 November 2026. This document retains historical detail; the checklist controls current stage status and priorities.
 
 
 ## Purpose
@@ -2688,3 +2688,13 @@ See `TIER_SIGNUP_AND_UPGRADE_JOURNEY.md` for the route contract, acceptance crit
   - a linkable, on-brand trust page on our own domain, safe to show publicly (only in-place measures listed; no gaps/secrets/internal detail)
   - supersedes the GitHub Pages wireframe for linking; wireframe kept as design reference
 - Note: content is a manual snapshot — refresh the item lists + counts in `app/trust/page.tsx` whenever a new protection ships from the backlog.
+
+## 2026-11-30 — L6 launch QA batch (PR #189)
+
+- Slice / change name: B17 profile read-first, Next.js security patch, B52 signed-in accessibility, owner-only public sharing
+- Status: L6 in progress. User Preview pass on 30 Nov; release pending merge.
+- Outcome:
+  - signed-in requests no longer write the user's profile row every time (B17 database contention)
+  - signed-in pages pass an automated WCAG 2.1 AA scan, and the new B52 browser tests keep them there
+  - public song sharing and public comment moderation are owner-only; playlists stay open to members (`PERMISSIONS_MODEL.md`)
+- Remaining L6: hosted signed-in role matrix, Supabase provider waits (SU-550614/SU-552619), VoiceOver and physical iPad, B43 staging webhook hosting, B06 owner directory
