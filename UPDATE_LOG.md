@@ -10278,3 +10278,11 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - `LAUNCH_CHECKLIST.md` reconciled to 30 November (15–17 Nov releases, API role audit, B52).
   - Files changed: `lib/canonicalIdentity.ts`, `tests/bootstrap-account.test.mjs`, `package.json`, `package-lock.json`, `tests/critical-contracts.test.mjs`, `app/dashboard/dashboard.module.css`, `app/playlists/playlists.module.css`, `app/settings/settings.module.css`, `app/settings/appearance/page.tsx`, `app/songs/[id]/versions/[versionId]/version.module.css`, `app/songs/[id]/versions/[versionId]/page.tsx`, `app/upload/page.tsx`, `app/upload/upload.module.css`, `components/WorkspaceSwitcher.tsx`, `components/WorkspaceSwitcher.module.css`, `app/api/songs/[songId]/visibility/route.ts`, `app/api/songs/[songId]/public-comments/[commentId]/route.ts`, `tests/api-access-boundaries.test.mjs`, `tests/browser/axe-helper.mjs`, `tests/browser/signed-in-accessibility.spec.mjs`, `tests/browser/song-player.spec.mjs`, `tests/browser/workspace-switcher.spec.mjs`, `PERMISSIONS_MODEL.md`, `LAUNCH_CHECKLIST.md`, `public-mvp-roadmap.md`.
   - Notes: 647 unit tests, `tsc`, `next build` and 56 browser tests pass. User Preview pass 30 Nov. After release, compare the profile upsert call count in `pg_stat_statements` and the song page Speed Insights score (55 on 17 Nov) to confirm the B17 effect. The Supabase tickets SU-550614/SU-552619 remain open. The hosted signed-in role matrix is still unperformed.
+
+- 15 November 2026: Added the read-only B06 signup directory in `app/admin/signups/page.tsx` and exposed verified email status in `lib/currentUser.ts`.
+
+- Added server-side signup search and preserved the query across directory pages in `app/admin/signups/page.tsx` for B06.
+
+- Updated `tests/current-user-boundary.test.mjs` to verify email confirmation comes from the Auth user record for B06.
+
+- 15 November 2026: Formatted B06 signups as one table row per account in `app/admin/signups/page.tsx` and `signups.module.css`.
