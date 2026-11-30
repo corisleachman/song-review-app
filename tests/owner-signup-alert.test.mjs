@@ -60,3 +60,12 @@ for (const env of [{ VERCEL_ENV: 'preview' }, { VERCEL_ENV: 'development' }, { E
     try { h.mod.scheduleOwnerSignupAlert(alert); assert.equal(h.scheduled.length, 0); } finally { h.restore(); }
   });
 }
+
+test('signup alert body sits in padded shell rows', () => {
+  const h = alertModule({});
+  try {
+    const { html } = h.mod.buildOwnerSignupAlertEmail(alert, 'https://www.song-room.live');
+    assert.match(html, /<tr><td class="px"[^>]*color:#D4C4B0[^>]*>[\s\S]*?Email: new@example\.test/);
+    assert.doesNotMatch(html, /<p style=/);
+  } finally { h.restore(); }
+});

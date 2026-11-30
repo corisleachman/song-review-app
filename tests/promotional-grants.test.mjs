@@ -159,3 +159,15 @@ for (const [reason, status] of [['workspace_not_found', 404], ['workspace_not_el
     assert.doesNotMatch(response.body.error, /_/);
   });
 }
+
+test('grant email body sits in padded shell rows and always loads assets from the public site', async () => {
+  const h = grantsModule({ env: { VERCEL_ENV: 'preview', VERCEL_BRANCH_URL: 'preview-branch.vercel.app' } });
+  try {
+    await h.mod.grantPromotionalPro(input);
+    const html = h.sent[0].msg.html;
+    assert.match(html, /<tr><td class="px"[^>]*color:#D4C4B0[^>]*>[\s\S]*?Thanks for testing Song Room/);
+    assert.doesNotMatch(html, /<p style=/);
+    assert.match(html, /src="https:\/\/www\.song-room\.live\/marketing-assets\/songroom-logo-white\.png"/);
+    assert.doesNotMatch(html, /preview-branch\.vercel\.app/);
+  } finally { h.restore(); }
+});

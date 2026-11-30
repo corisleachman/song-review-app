@@ -160,7 +160,8 @@ function readMoreHtml(link: string, label: string) {
   return `<br><a href="${escapeHtml(link)}" style="color:${C.text};text-decoration:underline;">${escapeHtml(label)}</a>`;
 }
 
-function paragraphHtml(bodyHtml: string) {
+// One body paragraph as a shell row. bodyHtml must already be escaped.
+export function paragraphHtml(bodyHtml: string) {
   return `<tr><td class="px" style="padding:0 32px 12px;font-family:${BODY};font-size:15px;line-height:1.6;color:${C.secondary};">${lock(bodyHtml)}</td></tr>`;
 }
 

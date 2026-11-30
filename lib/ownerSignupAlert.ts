@@ -1,7 +1,7 @@
 import { after } from 'next/server';
 import { Resend } from 'resend';
 import { APP_OWNER_EMAIL } from '@/lib/appOwner';
-import { EMAIL_FROM, escapeHtml, renderEmailShell } from '@/lib/emailTemplates';
+import { EMAIL_FROM, escapeHtml, paragraphHtml, renderEmailShell } from '@/lib/emailTemplates';
 
 export interface NewAccountAlert {
   userId: string;
@@ -29,7 +29,7 @@ export function buildOwnerSignupAlertEmail(alert: NewAccountAlert, origin: strin
     workspaceName: 'Song Room',
     eyebrow: 'New signup',
     headline: `${who} just joined`,
-    bodyHtml: lines.map(line => `<p style="margin:0 0 8px">${escapeHtml(line)}</p>`).join(''),
+    bodyHtml: lines.map(line => paragraphHtml(escapeHtml(line))).join(''),
     cta: { label: 'Open signups', href: directory },
     footerReason: 'You get this because you own Song Room.',
     showSettings: false,

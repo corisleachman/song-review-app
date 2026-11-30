@@ -1,6 +1,6 @@
 import { Resend } from 'resend';
 import { supabaseServer } from '@/lib/supabaseServer';
-import { EMAIL_FROM, escapeHtml, renderEmailShell } from '@/lib/emailTemplates';
+import { EMAIL_FROM, escapeHtml, paragraphHtml, renderEmailShell } from '@/lib/emailTemplates';
 
 // B06: the app owner grants six months of Pro to a beta tester's Free workspace.
 // The database function does the eligibility check, the grant and the plan
@@ -16,6 +16,8 @@ export interface GrantResult {
   wasCreated: boolean;
   notified: boolean;
 }
+
+const PUBLIC_ORIGIN = 'https://www.song-room.live';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (value: unknown): value is string => typeof value === 'string' && UUID.test(value);
@@ -38,7 +40,7 @@ export function buildGrantEmail(input: { workspaceName: string; expiresAt: strin
     workspaceName: input.workspaceName,
     eyebrow: 'Beta thank-you',
     headline: 'Six months of Pro, on us',
-    bodyHtml: body.map(line => `<p style="margin:0 0 12px">${escapeHtml(line)}</p>`).join(''),
+    bodyHtml: body.map(line => paragraphHtml(escapeHtml(line))).join(''),
     cta: { label: 'Open Song Room', href: link },
     footerReason: 'You get this because Song Room’s owner added Pro to your workspace.',
     showSettings: false,
@@ -65,9 +67,9 @@ async function notifyRecipient(grantId: string): Promise<boolean> {
   const to = profile?.email?.trim();
   if (!to) return false;
 
-  const origin = process.env.VERCEL_ENV === 'production'
-    ? 'https://www.song-room.live'
-    : `https://${process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL || 'www.song-room.live'}`;
+  // Always the public site: Preview URLs sit behind Vercel login, so their
+  // logo and links would not load in the recipient's mail client.
+  const origin = PUBLIC_ORIGIN;
   const message = buildGrantEmail({ workspaceName: account?.name || 'Your workspace', expiresAt: grant.expires_at, origin });
   const result = await new Resend(apiKey).emails.send(
     { from: EMAIL_FROM, to, subject: message.subject, html: message.html, text: message.text },
