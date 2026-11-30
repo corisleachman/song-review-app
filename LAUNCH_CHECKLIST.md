@@ -16,7 +16,7 @@ Public beta is live. Five foundation stages are done. Security closeout is accep
 | L5. Security closeout | Done for current beta | Access boundaries, database warnings, abuse protection, validation, secrets and monitoring | User accepted S2/S5 limits on 4 November; recorded S3/S4/S6/S7 scopes retained. Named consolidated checks carry to L6 and limits to L8 |
 | L6. Performance and final launch QA | In progress (baseline) | Dashboard loading/return and song-navigation performance work, then consolidated journey, browser/device, accessibility, links and payment sandbox checks | Recorded pass/fail matrix; no unresolved launch-blocking defects |
 | L7. Discoverability closeout | Done in recorded scope | Canonical host, article, FAQ and scoped image audit | Live canonical metadata, sitemap, article links, FAQ keyboard interaction and corrected image descriptions verified |
-| L8. Wider-launch decision | Evidence review started | Review evidence, remaining risks, rollback and support readiness | L5-L7 complete; user records go/no-go for wider promotion |
+| L8. Wider-launch decision | Go/no-go pack ready for the owner's decision | Review evidence, remaining risks, rollback and support readiness | [Go/no-go pack](https://claude.ai/artifact/XmwqNt2xHeAeiJiR92FWEx) written 30 Nov; user records go/no-go for wider promotion |
 
 Done means the named scope has recorded evidence, not that every future improvement in that area is finished. Later findings reopen the relevant stage. L8 does not authorise a marketing campaign or messages to others.
 
@@ -135,6 +135,7 @@ Exploratory ideas in ROADMAP.md (typing indicators, pinned comments, comparison 
 
 | Date | Completed action | Current stage | Remaining launch stages |
 | --- | --- | --- | --- |
+| 30 November 2026 | Signed-in link crawl: 98 link targets in code all resolve; 17 signed-in pages and every link on them return 200 (local, test owner account). Code-level role audit of all 73 API route files: every private route requires sign-in, owner/admin/playlist checks match PERMISSIONS_MODEL.md, 436 access tests pass; five newer routes added to LAUNCH_API_ACCESS_MATRIX.md. Live staging role matrix blocked by the session network rule. [L8 go/no-go pack](https://claude.ai/artifact/XmwqNt2xHeAeiJiR92FWEx) written for the owner's decision | L6 Performance and final launch QA | L6, L8 |
 | 30 November 2026 | Reconciled 15-17 Nov releases (PR #182-#187). B17 database review: per-request profile upsert found, read-first fix in PR #189 (647 tests pass), user Preview pass. API role source audit recorded; owner chose owner-only public sharing and comment moderation (PR #189) | L6 Performance and final launch QA | L6, L8 |
 | 1 November 2026 | Staging connection verified from deployed client/server behaviour; waveform same-origin cookie fix tested; public/private playback, playlist transitions, Range and expired/fresh URL probes checked. Production and buckets unchanged | L5 Security closeout | L5, L6, L7, L8 |
 | 1 November 2026 | Short expiry accepted; audio candidate passes 181 tests, TypeScript/lint/build locally. Staging configuration confirmation, artwork and hosted expiry/playback gates remain; no hosted change | L5 Security closeout | L5, L6, L7, L8 |
