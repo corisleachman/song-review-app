@@ -1866,9 +1866,9 @@ test('workspace invitations remain behind the server-only database boundary', ()
 test('runtime image dependencies use the patched security releases', () => {
   const packageJson = JSON.parse(read('package.json'));
 
-  assert.equal(packageJson.dependencies.next, '15.5.28');
+  assert.equal(packageJson.dependencies.next, '15.5.29');
   assert.equal(packageJson.dependencies.sharp, '0.35.5');
-  assert.equal(packageJson.devDependencies['eslint-config-next'], '15.5.28');
+  assert.equal(packageJson.devDependencies['eslint-config-next'], '15.5.29');
   assert.equal(packageJson.overrides.sharp, '0.35.5');
 });
 
