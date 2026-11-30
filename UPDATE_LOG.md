@@ -10324,3 +10324,11 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - B16 empty-state triage covered the dashboard, Playlists, Collaborators, Referrals and Settings at desktop and phone widths. No copy changes were needed.
   - Files changed: `styles/globals.css`, `public/marketing-assets/dm-sans-normal-700.woff2`, `app/privacy/page.tsx`, `app/terms/page.tsx`, `app/trust/page.tsx`, `app/settings/layout.tsx`, `app/settings/settings.module.css`, `app/upgrade/upgrade.module.css`, `app/identify/identify.module.css`, `tests/self-hosted-fonts.test.mjs`.
   - Notes: 684 unit tests, `tsc` and 34 browser accessibility tests pass. User checked the Preview on 30 Nov. Still open: login background images load from `raw.githubusercontent.com` on `main`.
+
+- 30 November 2026: Serve the login background photos from the app and restore their crossfade (PR #194). GitHub Actions pins moved to v7 (PRs #33, #34).
+  - What changed:
+    - The sign-in page's six rotating background photos now come from `public/login-backgrounds/`. They used to load from `raw.githubusercontent.com` on the private tool's `main` branch.
+    - The crossfade between photos had been broken since 13 August (`648019f`). Each new slide was mounted on top already at full opacity, so it replaced the old one instantly. The new slide now sits underneath and the previous one fades out over 2 seconds.
+    - `actions/checkout` and `actions/setup-node` are now on v7 in both workflows.
+  - Files changed: `app/login/page.tsx`, `public/login-backgrounds/person1.jpeg` to `person6.jpeg`, `tests/self-hosted-fonts.test.mjs`, `.github/workflows/browser-accessibility.yml`, `.github/workflows/generate-seo-article.yml`.
+  - Notes: The new test, `tsc` and CI pass. Browser timing confirmed the old photo fades from 1 to 0 over about 2 seconds across consecutive changes. User checked the Preview on 30 Nov.
