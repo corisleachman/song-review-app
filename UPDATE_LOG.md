@@ -10351,3 +10351,12 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - The workspace name field's placeholder is now "e.g. My band" instead of "Rebel HQ".
   - Files changed: `lib/artistName.ts`, `app/songs/[id]/versions/[versionId]/page.tsx`, `app/dashboard/page.tsx`, `app/settings/workspace/page.tsx`, `tests/no-hardcoded-artist.test.mjs`.
   - Notes: 690 unit tests, `tsc`, CI and the song-player and signed-in accessibility browser tests pass. The user renamed the test workspace on the Preview and confirmed the band name shows under the song title on 30 Nov. Production's workspace is already named "Polite Rebels".
+
+- 30 November 2026: Link crawl, role audit and L8 go/no-go pack (docs only).
+  - What changed:
+    - Signed-in link crawl: all 98 link targets in the app code point at a real route, and 17 signed-in pages plus every link on them loaded (200) with a test owner account on a local server. Links that depend on real hosted data were not crawled.
+    - Role audit in code: all 73 API route files checked. Every private route requires sign-in, owner-only and admin routes match PERMISSIONS_MODEL.md, and the access tests pass (436). The live staging matrix with throwaway accounts is still to run, because this session cannot reach staging.
+    - Five routes added since 1 November were missing from the access inventory and are now listed: `/api/admin/grants`, `/api/media/artwork`, `/api/media/audio/[versionId]`, `/api/media/email-artwork` and `/api/songs/[songId]/versions/[versionId]`.
+    - The L8 go/no-go pack (risks, rollback plan, support readiness and acceptances) is at https://claude.ai/artifact/XmwqNt2xHeAeiJiR92FWEx.
+  - Files changed: `LAUNCH_API_ACCESS_MATRIX.md`, `LAUNCH_CHECKLIST.md`, `UPDATE_LOG.md`
+  - Notes: No app code or database changed.
