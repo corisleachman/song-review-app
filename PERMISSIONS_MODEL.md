@@ -100,6 +100,9 @@ This should be a future role, not a silent reinterpretation of the existing `mem
 | Revoke invites | Yes | No | No |
 | Remove members | Yes | No | No |
 | Upgrade/manage billing | Yes | No | No |
+| Turn a song's public link or public comments on/off | Yes | No | No |
+| Delete public listener comments | Yes | No | No |
+| Create, edit, share and delete playlists | Yes | Yes | No |
 | Switch between own workspaces | Yes | Yes | Yes |
 | Create own personal workspace | Yes, if none owned | Yes, if none owned | Yes, if none owned |
 
@@ -118,6 +121,8 @@ These routes already check `membershipRole === 'owner'`:
 - `PATCH /api/workspace/invites/[inviteId]`
 - `DELETE /api/workspace/members/[userId]`
 - `PATCH /api/workspace/plan`
+- `PATCH /api/songs/[songId]/visibility` (owner decision, 30 November 2026)
+- `DELETE /api/songs/[songId]/public-comments/[commentId]` (owner decision, 30 November 2026)
 
 These align with the intended model.
 

@@ -19,6 +19,10 @@ async function assertSongAccess(songId: string) {
   if (song.account_id !== resolved.identity.workspaceId) {
     return { error: 'Forbidden', status: 403 as const };
   }
+  // Public comment moderation is owner-only (PERMISSIONS_MODEL.md, 30 Nov 2026).
+  if (resolved.identity.membershipRole !== 'owner') {
+    return { error: 'Only the workspace owner can moderate public comments.', status: 403 as const };
+  }
   return { resolved };
 }
 

@@ -1760,3 +1760,32 @@ for (const role of ['owner', 'member']) {
     }
   });
 }
+
+// Public sharing and public comment moderation are owner-only (30 Nov 2026);
+// playlists stay open to members.
+for (const role of ['member', 'owner']) {
+  for (const body of [{ is_public: true }, { public_comments_enabled: true }]) {
+    test(`song visibility ${role} ${Object.keys(body)[0]} ${role === 'owner' ? 'updates' : 'is refused before writing'}`, async () => {
+      const h = routeHarness('app/api/songs/[songId]/visibility/route.ts', {
+        identity: session(role), tables: { songs: [{ ...song, is_public: true, public_comments_enabled: false }] },
+        mutationResult: { is_public: true, public_comments_enabled: true },
+      });
+      const response = await h.handler.PATCH(jsonRequest(body, 'PATCH'), params({ songId: song.id }));
+      assert.equal(response.status, role === 'owner' ? 200 : 403);
+      assert.equal(h.writes.length, role === 'owner' ? 1 : 0);
+    });
+  }
+  test(`public comment deletion ${role} ${role === 'owner' ? 'removes the comment' : 'is refused before writing'}`, async () => {
+    const h = routeHarness('app/api/songs/[songId]/public-comments/[commentId]/route.ts', {
+      identity: session(role), tables: { songs: [song] },
+    });
+    const response = await h.handler.DELETE(jsonRequest({}, 'DELETE'), params({ songId: song.id, commentId: 'comment-a' }));
+    assert.equal(response.status, role === 'owner' ? 200 : 403);
+    assert.equal(h.writes.length, role === 'owner' ? 1 : 0);
+  });
+}
+test('foreign workspace owner cannot change another song visibility', async () => {
+  const h = routeHarness('app/api/songs/[songId]/visibility/route.ts', { identity: session('owner'), tables: { songs: [foreignSong] } });
+  const response = await h.handler.PATCH(jsonRequest({ is_public: true }, 'PATCH'), params({ songId: foreignSong.id }));
+  assert.equal(response.status, 403); assert.deepEqual(h.writes, []);
+});

@@ -630,6 +630,7 @@ function VersionPageInner() {
   const [animatedCommentId, setAnimatedCommentId] = useState<string | null>(null);
   const [mobileReactiveStripWidth, setMobileReactiveStripWidth] = useState(700);
   const [showShareModal, setShowShareModal] = useState(false);
+  const canManageSharing = membershipRoleForNav === 'owner';
   const [shareToggling, setShareToggling] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
   const [shareUrl, setShareUrl] = useState(`/listen/${songId}`);
@@ -3322,6 +3323,9 @@ function VersionPageInner() {
               </div>
 
               <div className={styles.shareModalBody}>
+                {!canManageSharing && (
+                  <p className={styles.shareNote}>Only the workspace owner can change sharing settings.</p>
+                )}
                 {/* Toggle */}
                 <div className={styles.shareToggleRow}>
                   <div>
@@ -3330,9 +3334,9 @@ function VersionPageInner() {
                   </div>
                   <button
                     className={`${styles.shareToggle} ${song?.is_public ? styles.shareToggleOn : ''}`}
-                    disabled={shareToggling}
+                    disabled={shareToggling || !canManageSharing}
                     onClick={async () => {
-                      if (!song) return;
+                      if (!song || !canManageSharing) return;
                       setShareToggling(true);
                       try {
                         const res = await fetch(`/api/songs/${songId}/visibility`, {
@@ -3366,9 +3370,9 @@ function VersionPageInner() {
                   </div>
                   <button
                     className={`${styles.shareToggle} ${song?.public_comments_enabled ? styles.shareToggleOn : ''}`}
-                    disabled={shareToggling || !song?.is_public}
+                    disabled={shareToggling || !song?.is_public || !canManageSharing}
                     onClick={async () => {
-                      if (!song || !song.is_public) return;
+                      if (!song || !song.is_public || !canManageSharing) return;
                       setShareToggling(true);
                       try {
                         const res = await fetch(`/api/songs/${songId}/visibility`, {
@@ -3439,9 +3443,10 @@ function VersionPageInner() {
                                   <span className={styles.shareModAuthor}>{c.author_name}</span>
                                   <span className={styles.shareModText}>{c.body}</span>
                                 </div>
-                                <button
+                                {canManageSharing && <button
                                   className={styles.shareModDelete}
                                   title="Delete comment"
+                                  aria-label={`Delete comment from ${c.author_name}`}
                                   onClick={async () => {
                                     const res = await fetch(`/api/songs/${songId}/public-comments/${c.id}`, { method: 'DELETE' });
                                     if (res.ok) setPublicComments(prev => prev.filter(x => x.id !== c.id));
@@ -3450,7 +3455,7 @@ function VersionPageInner() {
                                   <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
                                     <path d="M2 2l9 9M11 2l-9 9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
                                   </svg>
-                                </button>
+                                </button>}
                               </li>
                             ))}
                           </ul>

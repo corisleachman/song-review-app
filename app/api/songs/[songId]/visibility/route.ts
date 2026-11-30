@@ -43,6 +43,15 @@ export async function PATCH(req: NextRequest, props: { params: Promise<{ songId:
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
+    // Making a song public exposes private work outside the workspace, so
+    // sharing settings are owner-only (PERMISSIONS_MODEL.md, 30 Nov 2026).
+    if (resolved.identity.membershipRole !== 'owner') {
+      return NextResponse.json(
+        { error: 'Only the workspace owner can change public sharing.' },
+        { status: 403 }
+      );
+    }
+
     const update: { is_public?: boolean; public_comments_enabled?: boolean } = {};
     if (typeof body.is_public === 'boolean') update.is_public = body.is_public;
     if (typeof body.public_comments_enabled === 'boolean') update.public_comments_enabled = body.public_comments_enabled;
