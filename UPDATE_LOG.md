@@ -10295,3 +10295,11 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - Database: migration `20261130160000_promotional_pro_grants.sql` (`promotional_grants` table and `grant_promotional_pro`, `expire_promotional_grants`, `restore_promotional_plan`, all service-role only). Applied to staging (functional test rolled back) and Production on 30 Nov.
   - Files changed: `lib/appOwner.ts`, `lib/ownerSignupAlert.ts`, `lib/promotionalGrants.ts`, `lib/bootstrapAccount.ts`, `app/admin/signups/page.tsx`, `app/admin/signups/GrantProButton.tsx`, `app/admin/signups/signups.module.css`, `app/api/admin/grants/route.ts`, `app/api/stripe/webhook/route.ts`, `supabase/migrations/20261130160000_promotional_pro_grants.sql`, `tests/owner-signup-alert.test.mjs`, `tests/promotional-grants.test.mjs`, `tests/bootstrap-account.test.mjs`, `tests/api-access-boundaries.test.mjs`, `tests/signup-directory-access.test.mjs`, `LAUNCH_CHECKLIST.md`, `public-mvp-roadmap.md`.
   - Notes: 676 unit tests, `tsc` and lint pass. User Preview check 30 Nov. The new-account alert is confirmed on the next real Production signup.
+
+- 30 November 2026: Published the SEO guide "How Producers Can Manage Feedback and Revisions" (from #140) and kept blog SEO consistent (PR #191).
+  - What changed:
+    - New guide at `/blog/how-producers-can-manage-feedback-and-revisions.html`, listed first on the guides page.
+    - The blog index canonical is `/blog` again, matching the sitemap and the B15 fix. The SEO generator now writes it that way, so future articles keep it.
+    - `app/sitemap.ts` now lists every published guide from `seo/topics.json`, using its publish date as `lastModified`. New guides reach the sitemap without a manual edit.
+  - Files changed: `public/blog/how-producers-can-manage-feedback-and-revisions.html`, `public/blog/index.html`, `seo/topics.json`, `scripts/generate-seo-article.mjs`, `app/sitemap.ts`, `tests/sitemap-blog.test.mjs`.
+  - Notes: 678 unit tests and `tsc` pass. User Preview check 30 Nov.
