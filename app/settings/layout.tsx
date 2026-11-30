@@ -36,7 +36,7 @@ const SECURITY_NAV_ITEM: NavItem = {
 function SettingsLayoutInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { identityLabel, avatarUrl, workspaceName, workspaceImageUrl, workspacePlan, membershipRole, isOwner, loading } = useSettingsData();
+  const { identityLabel, avatarUrl, workspaceName, workspaceImageUrl, workspacePlan, membershipRole, isOwner, loading, error, isLegacyFallback } = useSettingsData();
   const { upgradeModalType, setUpgradeModalType } = useSettingsActions();
   const [passwordManagementEnabled, setPasswordManagementEnabled] = useState(false);
 
@@ -111,7 +111,21 @@ function SettingsLayoutInner({ children }: { children: React.ReactNode }) {
 
         {/* ── Content panel ── */}
         <main className={styles.settingsContent}>
-          {children}
+          {/* Without this, a failed load fell through to the member view, so an
+              owner saw "You are a member" and lost the owner-only sections. */}
+          {!loading && error ? (
+            <div className={styles.sectionContainer} role="alert">
+              <div className={styles.sectionHeading}>
+                <h2>Settings didn&apos;t load</h2>
+                <p>{isLegacyFallback ? error : `${error} Check your connection and try again.`}</p>
+              </div>
+              <div>
+                <button type="button" className={styles.loadRetry} onClick={() => window.location.reload()}>
+                  Try again
+                </button>
+              </div>
+            </div>
+          ) : children}
         </main>
       </div>
 

@@ -10310,3 +10310,17 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - The Pro grant email always loads its logo and links from `https://www.song-room.live`. Before, an email sent from a Preview deployment pointed at the login-protected Preview URL, so the logo was broken.
   - Files changed: `lib/emailTemplates.ts`, `lib/promotionalGrants.ts`, `lib/ownerSignupAlert.ts`, `tests/promotional-grants.test.mjs`, `tests/owner-signup-alert.test.mjs`.
   - Notes: 680 unit tests and `tsc` pass. User approved the rendered previews 30 Nov.
+
+- 30 November 2026: Dependency updates (PR #181, Dependabot minor-and-patch group).
+  - What changed: `@supabase/supabase-js` 2.118.0 → 2.119.0, `@vercel/speed-insights` → 2.1.0, `@eslint/eslintrc` → 3.3.7, `@playwright/test` → 1.65.1.
+  - Files changed: `package.json`, `package-lock.json`.
+  - Notes: CI green. User checked Google sign-in, dashboard and song loading, playback, commenting and sign-out on the Preview on 30 Nov. After merging with clone-clean, 684 unit tests and `tsc` pass.
+
+- 30 November 2026: B16 typography fix: load the app's brand fonts and show Settings load failures (PR #193).
+  - What changed:
+    - DM Sans never loaded in the app. The Google Fonts `@import` in `styles/globals.css` came after other rules in the built stylesheet, so browsers ignored it and pages fell back to system fonts. DM Sans (300–700 plus italics) and Thunder are now self-hosted from `/public/marketing-assets/`. The missing 700 weight was added from `@fontsource/dm-sans` under the OFL. Thunder no longer loads from `raw.githubusercontent.com` on `main`.
+    - Privacy, Terms and Trust dropped their own GitHub-hosted Thunder faces and ignored DM Sans imports. Settings, Upgrade and Identify headings asked for `'Outfit'`, which is never loaded, and now use DM Sans.
+    - When `/api/settings/summary` fails, Settings now shows "Settings didn't load" with a Try again button instead of the member view.
+    - B16 empty-state triage covered the dashboard, Playlists, Collaborators, Referrals and Settings at desktop and phone widths. No copy changes were needed.
+  - Files changed: `styles/globals.css`, `public/marketing-assets/dm-sans-normal-700.woff2`, `app/privacy/page.tsx`, `app/terms/page.tsx`, `app/trust/page.tsx`, `app/settings/layout.tsx`, `app/settings/settings.module.css`, `app/upgrade/upgrade.module.css`, `app/identify/identify.module.css`, `tests/self-hosted-fonts.test.mjs`.
+  - Notes: 684 unit tests, `tsc` and 34 browser accessibility tests pass. User checked the Preview on 30 Nov. Still open: login background images load from `raw.githubusercontent.com` on `main`.

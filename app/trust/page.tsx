@@ -74,17 +74,10 @@ export default function TrustPage() {
     <>
       <style>{`
         @font-face {
-          font-family: "ThunderLC";
-          src: url("https://raw.githubusercontent.com/corisleachman/song-review-app/main/wireframes/fonts/Thunder-LC.ttf") format("truetype");
-          font-weight: 700; font-style: normal; font-display: swap;
-        }
-        @font-face {
           font-family: "ThunderBlack";
-          src: url("https://corisleachman.github.io/song-review-app/wireframes/fonts/Thunder-BlackLC.woff2") format("woff2"),
-               url("https://raw.githubusercontent.com/corisleachman/song-review-app/main/wireframes/fonts/Thunder-BlackLC.otf") format("opentype");
+          src: url("/marketing-assets/thunder-blacklc.woff2") format("woff2");
           font-weight: 900; font-style: normal; font-display: swap;
         }
-        @import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600&display=swap");
 
         .trust-nav {
           position: sticky; top: 0; z-index: 100;

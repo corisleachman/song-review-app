@@ -36,7 +36,7 @@
 }
 
 .title {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'DM Sans', sans-serif;
   font-size: clamp(28px, 5vw, 48px);
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -177,7 +177,7 @@
 }
 
 .planName {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'DM Sans', sans-serif;
   font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -205,7 +205,7 @@
 }
 
 .amount {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'DM Sans', sans-serif;
   font-size: 52px;
   font-weight: 800;
   letter-spacing: -0.03em;
