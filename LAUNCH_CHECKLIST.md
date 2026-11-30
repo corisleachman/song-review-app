@@ -62,7 +62,7 @@ Every new request gets a row here with a stable ID, status and stage assignment 
 | ID | Item | Status | Stage / priority |
 | --- | --- | --- | --- |
 | B01 | Signed-in Account security: Add/Change password | Gated off; core recovery works | Separate auth release; explicit activation approval and verification required |
-| B02 | Google return shows repeated loading experiences | Needs measurement | Later, P2 UX |
+| B02 | Google return shows repeated loading experiences | Fixed 30 Nov (PR #195). Recording showed Google return was fine; the repeat was a double full-screen logo splash when opening a song, now a song-page skeleton with title and artwork | Done |
 | B03 | Embed individual publicly shared songs | Not started; plan/access decision required | Later, P2 sharing; playlist embeds already done |
 | B04 | Contextual upgrade prompts and durable funnel events | Foundation partly exists; event work pending | Review beta minimum during L6; automation later |
 | B05 | Lifecycle and behavioural email | Deferred | Later; consent, events, deduplication and frequency controls first |

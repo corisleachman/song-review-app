@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, Suspense } from 'react';
+import { artistNameFromWorkspace } from '@/lib/artistName';
 import { rememberSongPreview } from '@/lib/songPreview';
 import { useRouter } from 'next/navigation';
 import { ActionStatus, getActionStatusLabel, getNextActionStatus, isOpenAction } from '@/lib/actionWorkflow';
@@ -1102,8 +1103,8 @@ function DashboardContent() {
 
     navigator.mediaSession.metadata = new MediaMetadata({
       title: song.title,
-      artist: 'Polite Rebels',
-      album: 'Song Review',
+      artist: artistNameFromWorkspace(workspaceName),
+      album: 'Song Room',
       artwork,
     });
 

@@ -125,7 +125,7 @@ export default function WorkspacePage() {
                 value={nameDraft}
                 onChange={e => { setNameDraft(e.target.value); setNameError(null); setNameNotice(null); }}
                 className={styles.textInput}
-                placeholder="Rebel HQ"
+                placeholder="e.g. My band"
                 maxLength={80}
                 disabled={nameSaving}
               />

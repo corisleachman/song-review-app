@@ -10332,3 +10332,13 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - `actions/checkout` and `actions/setup-node` are now on v7 in both workflows.
   - Files changed: `app/login/page.tsx`, `public/login-backgrounds/person1.jpeg` to `person6.jpeg`, `tests/self-hosted-fonts.test.mjs`, `.github/workflows/browser-accessibility.yml`, `.github/workflows/generate-seo-article.yml`.
   - Notes: The new test, `tsc` and CI pass. Browser timing confirmed the old photo fades from 1 to 0 over about 2 seconds across consecutive changes. User checked the Preview on 30 Nov.
+
+- 30 November 2026: B02: open a song without the double logo splash (PR #195).
+  - What changed:
+    - The user sent a screen recording of a Google sign-in on Production. Google's account screen took about 3 s and the dashboard about 2 s, which is fine.
+    - The repeated loading was in opening a song. A black full-screen SONG/ROOM draw animation played twice back to back for about 4 s. The first came from `app/loading.tsx` during the route change. The second came from the version page's own loading state while `/api/songs/[id]/versions/[versionId]` loaded.
+    - Both now render `VersionPageSkeleton`, a placeholder version of the song page's own layout, from a new route-level `loading.tsx` and the page's loading state.
+    - The dashboard hands the clicked song's title and artwork to the skeleton through sessionStorage (`lib/songPreview.ts`). The handoff is used for the same song id only, expires after 5 minutes and accepts only `/api/media/artwork?` URLs, so the title and artwork show at once.
+    - The underlying payload time is unchanged and is tracked under B17.
+  - Files changed: `app/songs/[id]/versions/[versionId]/VersionPageSkeleton.tsx`, `app/songs/[id]/versions/[versionId]/versionSkeleton.module.css`, `app/songs/[id]/versions/[versionId]/loading.tsx`, `app/songs/[id]/versions/[versionId]/page.tsx`, `app/songs/[id]/versions/[versionId]/version.module.css`, `app/dashboard/page.tsx`, `lib/songPreview.ts`, `tests/version-page-loading.test.mjs`.
+  - Notes: 687 unit tests, `tsc` and the song-player browser tests on desktop and mobile pass. User checked the Preview on 30 Nov ("Opening a song feels much faster").
