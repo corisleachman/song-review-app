@@ -915,3 +915,13 @@ Cycles v1 showed browser playback denial and waveform timeout on 11 November. Ke
 The mobile song version page omits Share from its bottom navigation. Expose the existing Share Song dialog there so users can create and copy a public listen link under the existing sharing rules. Verify the dialog on a phone viewport and public streaming and revocation with a disposable song.
 
 15 November 2026: User confirmed the Production mobile share flow passed after PR #176.
+
+## B51. Retire Supabase staging branch
+
+The persistent Supabase branch `code-review-staging` (project ref ivifkrtupqizyqqsxdty, parent song-review-v2) is Song Room's staging database. Vercel Preview builds, B43 Stripe staging work, test scripts and SQL probes all point at it. It bills about $10/month in branch compute on top of the $25 Pro plan, which brings the organisation to about $35/month.
+
+Keep it while L6 staging checks and the L8 evidence review need it. Don't delete and recreate it between sessions: a new branch gets a new project ref and breaks the existing Preview, Stripe and script bindings.
+
+Exit: after the L8 wider-launch go/no-go, retire or repoint the Preview and Stripe staging bindings, then delete the branch in Supabase. Verify the next invoice shows no Branching Compute line and only song-review-v2 compute.
+
+30 November 2026: Added on the user's request after a Supabase billing review. Other projects moved to a Free organisation; the branch was kept deliberately.
