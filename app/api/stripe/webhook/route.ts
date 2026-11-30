@@ -108,16 +108,26 @@ async function updateAccountPlanForLinkedSubscription(params: {
 }) {
   if (!params.stripeCustomerId || !params.subscriptionId) return;
 
-  const { error } = await supabaseServer
+  const { data, error } = await supabaseServer
     .from('accounts')
     .update({
       plan: params.plan,
       ...(params.clearSubscription ? { stripe_subscription_id: null } : {}),
     })
     .eq('stripe_customer_id', params.stripeCustomerId)
-    .eq('stripe_subscription_id', params.subscriptionId);
+    .eq('stripe_subscription_id', params.subscriptionId)
+    .select('id');
 
   if (error) throw error;
+
+  // A workspace still inside a promotional Pro period (B06) goes back to Pro
+  // when its paid subscription ends, rather than dropping to Free early.
+  if (params.plan === 'free' && params.clearSubscription) {
+    for (const row of (data ?? []) as Array<{ id: string }>) {
+      const { error: restoreError } = await supabaseServer.rpc('restore_promotional_plan', { p_account_id: row.id });
+      if (restoreError) throw restoreError;
+    }
+  }
 }
 
 // ── Event handlers ────────────────────────────────────────────────────────────

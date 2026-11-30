@@ -62,3 +62,36 @@
     width: 25%;
   }
 }
+
+.grant {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 0.8125rem;
+}
+
+.grantBtn,
+.grantCancel {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border-mid);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.grantBtn:disabled,
+.grantCancel:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.grantNote {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+}

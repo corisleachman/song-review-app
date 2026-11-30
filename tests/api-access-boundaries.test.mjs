@@ -1688,8 +1688,9 @@ test('signed Stripe lifecycle events only change the linked subscription', async
   ]) {
     await t.test(`${type} for ${subscriptionId}`, async () => {
       const account = { stripe_customer_id: 'cus_fixture', stripe_subscription_id: 'sub_current', plan: 'pro' };
+      const restores = [];
       const db = {
-        rpc: async () => ({ data: true, error: null }),
+        rpc: async (name, args) => { if (name === 'restore_promotional_plan') restores.push(args.p_account_id); return { data: true, error: null }; },
         from(table) {
           assert.equal(table, 'accounts');
           let patch;
@@ -1697,9 +1698,11 @@ test('signed Stripe lifecycle events only change the linked subscription', async
           const query = {
             update(data) { patch = data; return query; },
             eq(key, value) { conditions.push(() => account[key] === value); return query; },
+            select() { return query; },
             then(resolve, reject) {
-              if (conditions.every(match => match())) Object.assign(account, patch);
-              return Promise.resolve({ error: null }).then(resolve, reject);
+              const matched = conditions.every(match => match());
+              if (matched) Object.assign(account, patch);
+              return Promise.resolve({ data: matched ? [{ id: 'account-fixture' }] : [], error: null }).then(resolve, reject);
             },
           };
           return query;
@@ -1728,6 +1731,8 @@ test('signed Stripe lifecycle events only change the linked subscription', async
       assert.equal(response.status, 200);
       assert.equal(account.plan, expectedPlan);
       assert.equal(account.stripe_subscription_id, expectedSubscription);
+      // Only a deletion that actually ends the linked subscription checks for promotional Pro (B06).
+      assert.deepEqual(restores, expectedPlan === 'free' ? ['account-fixture'] : []);
     });
   }
 });

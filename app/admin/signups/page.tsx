@@ -5,6 +5,8 @@ import { isAppOwner } from '@/lib/appOwner';
 import { supabaseServer } from '@/lib/supabaseServer';
 import styles from '../feedback/feedback.module.css';
 import directory from './signups.module.css';
+import GrantProButton from './GrantProButton';
+import { formatGrantDate } from '@/lib/promotionalGrants';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,10 +50,21 @@ export default async function AdminSignupsPage({
   const workspaces = users.length
     ? await supabaseServer
         .from('accounts')
-        .select('id, name, plan, created_by_user_id')
+        .select('id, name, plan, created_by_user_id, stripe_subscription_id')
         .in('created_by_user_id', users.map(user => user.id))
         .order('name')
     : { data: [], error: null };
+  // Grants load separately so the directory still works if this lookup fails;
+  // the grant button only shows when the lookup succeeded.
+  const workspaceIds = workspaces.data?.map(workspace => workspace.id) ?? [];
+  const grants = workspaceIds.length
+    ? await supabaseServer
+        .from('promotional_grants')
+        .select('account_id, expires_at')
+        .eq('status', 'active')
+        .in('account_id', workspaceIds)
+    : { data: [], error: null };
+  const activeGrantExpiry = new Map((grants.data ?? []).map(grant => [grant.account_id as string, grant.expires_at as string]));
 
   function pageLink(targetPage: number) {
     const params = new URLSearchParams({ page: String(targetPage) });
@@ -97,6 +110,13 @@ export default async function AdminSignupsPage({
                             {ownedWorkspaces.map(workspace => (
                               <li key={workspace.id}>
                                 {workspace.name} <span className={directory.plan}>{workspace.plan}</span>
+                                {activeGrantExpiry.has(workspace.id) ? (
+                                  <span className={directory.grantNote}>
+                                    Promotional Pro until {formatGrantDate(activeGrantExpiry.get(workspace.id)!)}
+                                  </span>
+                                ) : !grants.error && workspace.plan === 'free' && !workspace.stripe_subscription_id ? (
+                                  <GrantProButton accountId={workspace.id} recipientUserId={user.id} workspaceName={workspace.name} />
+                                ) : null}
                               </li>
                             ))}
                           </ul>
