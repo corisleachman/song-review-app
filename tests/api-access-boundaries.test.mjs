@@ -1680,16 +1680,20 @@ test('signed Stripe lifecycle events only change the linked subscription', async
   const Stripe = require('stripe');
   const stripe = new Stripe('sk_test_local_fixture');
   const secret = 'whsec_local_fixture';
-  for (const [type, subscriptionId, expectedPlan, expectedSubscription] of [
+  for (const [type, subscriptionId, expectedPlan, expectedSubscription, initial = {}] of [
     ['customer.subscription.deleted', 'sub_previous', 'pro', 'sub_current'],
     ['customer.subscription.updated', 'sub_previous', 'pro', 'sub_current'],
     ['customer.subscription.updated', 'sub_current', 'studio', 'sub_current'],
     ['customer.subscription.deleted', 'sub_current', 'free', null],
+    // Stripe retrying a deletion whose first attempt already cleared the link
+    // must still get a chance to restore promotional Pro (B06).
+    ['customer.subscription.deleted', 'sub_current', 'free', null, { stripe_subscription_id: null, plan: 'free' }],
   ]) {
-    await t.test(`${type} for ${subscriptionId}`, async () => {
-      const account = { stripe_customer_id: 'cus_fixture', stripe_subscription_id: 'sub_current', plan: 'pro' };
+    await t.test(`${type} for ${subscriptionId}${initial.stripe_subscription_id === null ? ' (retry)' : ''}`, async () => {
+      const account = { stripe_customer_id: 'cus_fixture', stripe_subscription_id: 'sub_current', plan: 'pro', ...initial };
+      const restores = [];
       const db = {
-        rpc: async () => ({ data: true, error: null }),
+        rpc: async (name, args) => { if (name === 'restore_promotional_plan') restores.push(args.p_account_id); return { data: true, error: null }; },
         from(table) {
           assert.equal(table, 'accounts');
           let patch;
@@ -1697,9 +1701,12 @@ test('signed Stripe lifecycle events only change the linked subscription', async
           const query = {
             update(data) { patch = data; return query; },
             eq(key, value) { conditions.push(() => account[key] === value); return query; },
+            is(key, value) { conditions.push(() => account[key] === value); return query; },
+            select() { return query; },
             then(resolve, reject) {
-              if (conditions.every(match => match())) Object.assign(account, patch);
-              return Promise.resolve({ error: null }).then(resolve, reject);
+              const matched = conditions.every(match => match());
+              if (matched && patch) Object.assign(account, patch);
+              return Promise.resolve({ data: matched ? [{ id: 'account-fixture' }] : [], error: null }).then(resolve, reject);
             },
           };
           return query;
@@ -1728,6 +1735,8 @@ test('signed Stripe lifecycle events only change the linked subscription', async
       assert.equal(response.status, 200);
       assert.equal(account.plan, expectedPlan);
       assert.equal(account.stripe_subscription_id, expectedSubscription);
+      // Only a deletion that actually ends the linked subscription checks for promotional Pro (B06).
+      assert.deepEqual(restores, expectedPlan === 'free' ? ['account-fixture'] : []);
     });
   }
 });

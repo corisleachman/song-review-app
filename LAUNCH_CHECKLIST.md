@@ -34,7 +34,7 @@ Done means the named scope has recorded evidence, not that every future improvem
 | S6 | Secret handling and log safety | Done in recorded scope | B30 approved and complete: three credentials converted to Secret with values/scopes preserved; Production/Preview rebuilds and scoped smoke checks pass. 483 tracked-file scan and 13 public chunks show no credential-pattern matches; 43 client-root import paths do not reach private-env modules. B31/PR #77 is Production verified: 85 raw diagnostic arguments projected safely, CSP capabilities/paths omitted; actual Preview/Production control logs verified. Historical logs and response-error review are separate | Agent |
 | S7 | Monitoring, dependency and CI closeout | Done for current beta | 2 November audit reconfirms four low, zero moderate/high/critical advisories. Existing Vercel prebuild runs unit tests; dependency audit gate merged/verified via PR #76; open PRs triaged. Hobby one-hour logs and release-time checks explicitly accepted for beta; no paid monitoring. Revisit at L8 | Agent |
 
-Performance is the user's main MVP concern. B17-B19 are the active leading L6 workstream; L5 beta scope is accepted. B06 six-month Free-to-Pro beta grants have confirmed product rules; implementation and expiry/billing boundary tests remain open.
+Performance is the user's main MVP concern. B17-B19 are the active leading L6 workstream; L5 beta scope is accepted. B06 owner alerts and six-month Free-to-Pro beta grants shipped on 30 Nov (PR #190).
 
 ## Current stage: L6 performance and final launch QA
 
@@ -66,7 +66,7 @@ Every new request gets a row here with a stable ID, status and stage assignment 
 | B03 | Embed individual publicly shared songs | Not started; plan/access decision required | Later, P2 sharing; playlist embeds already done |
 | B04 | Contextual upgrade prompts and durable funnel events | Foundation partly exists; event work pending | Review beta minimum during L6; automation later |
 | B05 | Lifecycle and behavioural email | Deferred | Later; consent, events, deduplication and frequency controls first |
-| B06 | [Owner signup directory/alerts and promotional Pro grants](PRODUCT_BACKLOG.md#b06-application-owner-admin-signups-and-promotional-pro-access) | Rules confirmed: Free-first beta testers, six months, manual owner grant; alerts to Coris for new accounts on any tier; not implemented/tested | MVP queue; S2 owner-only checks overlap; no activation yet |
+| B06 | [Owner signup directory/alerts and promotional Pro grants](PRODUCT_BACKLOG.md#b06-application-owner-admin-signups-and-promotional-pro-access) | Done 30 Nov (PR #190): owner-only directory, one alert email per new account, six-month Pro grants with daily expiry and Stripe-safe restore. Database change live on staging and Production | First real signup alert to confirm after release |
 | B07 | AIFF/AIF playback and waveform support | Deferred; new uploads blocked | Later, P3; preserve existing stored files |
 | B08 | Microsoft login | Deferred by user | Later; revisit with traction/income |
 | B09 | Physical 11-inch iPad Safari/Chrome coverage | Open. Physical iPad unavailable | L6 additional coverage; existing tablet release accepted |

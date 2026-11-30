@@ -118,6 +118,26 @@ async function updateAccountPlanForLinkedSubscription(params: {
     .eq('stripe_subscription_id', params.subscriptionId);
 
   if (error) throw error;
+
+  // A workspace still inside a promotional Pro period (B06) goes back to Pro
+  // when its paid subscription ends, rather than dropping to Free early.
+  // Look the workspaces up by customer, not by subscription: if a restore
+  // fails, Stripe's retry of this event finds the subscription link already
+  // cleared, and must still be able to restore. The database function only
+  // acts on a Free workspace with no subscription and an unexpired grant, so
+  // repeating it is safe.
+  if (params.plan === 'free' && params.clearSubscription) {
+    const { data: customerAccounts, error: lookupError } = await supabaseServer
+      .from('accounts')
+      .select('id')
+      .eq('stripe_customer_id', params.stripeCustomerId)
+      .is('stripe_subscription_id', null);
+    if (lookupError) throw lookupError;
+    for (const row of (customerAccounts ?? []) as Array<{ id: string }>) {
+      const { error: restoreError } = await supabaseServer.rpc('restore_promotional_plan', { p_account_id: row.id });
+      if (restoreError) throw restoreError;
+    }
+  }
 }
 
 // ── Event handlers ────────────────────────────────────────────────────────────

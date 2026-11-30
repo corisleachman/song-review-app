@@ -10278,3 +10278,20 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - `LAUNCH_CHECKLIST.md` reconciled to 30 November (15–17 Nov releases, API role audit, B52).
   - Files changed: `lib/canonicalIdentity.ts`, `tests/bootstrap-account.test.mjs`, `package.json`, `package-lock.json`, `tests/critical-contracts.test.mjs`, `app/dashboard/dashboard.module.css`, `app/playlists/playlists.module.css`, `app/settings/settings.module.css`, `app/settings/appearance/page.tsx`, `app/songs/[id]/versions/[versionId]/version.module.css`, `app/songs/[id]/versions/[versionId]/page.tsx`, `app/upload/page.tsx`, `app/upload/upload.module.css`, `components/WorkspaceSwitcher.tsx`, `components/WorkspaceSwitcher.module.css`, `app/api/songs/[songId]/visibility/route.ts`, `app/api/songs/[songId]/public-comments/[commentId]/route.ts`, `tests/api-access-boundaries.test.mjs`, `tests/browser/axe-helper.mjs`, `tests/browser/signed-in-accessibility.spec.mjs`, `tests/browser/song-player.spec.mjs`, `tests/browser/workspace-switcher.spec.mjs`, `PERMISSIONS_MODEL.md`, `LAUNCH_CHECKLIST.md`, `public-mvp-roadmap.md`.
   - Notes: 647 unit tests, `tsc`, `next build` and 56 browser tests pass. User Preview pass 30 Nov. After release, compare the profile upsert call count in `pg_stat_statements` and the song page Speed Insights score (55 on 17 Nov) to confirm the B17 effect. The Supabase tickets SU-550614/SU-552619 remain open. The hosted signed-in role matrix is still unperformed.
+
+- 15 November 2026: Added the read-only B06 signup directory in `app/admin/signups/page.tsx` and exposed verified email status in `lib/currentUser.ts`.
+
+- Added server-side signup search and preserved the query across directory pages in `app/admin/signups/page.tsx` for B06.
+
+- Updated `tests/current-user-boundary.test.mjs` to verify email confirmation comes from the Auth user record for B06.
+
+- 15 November 2026: Formatted B06 signups as one table row per account in `app/admin/signups/page.tsx` and `signups.module.css`.
+
+- 30 November 2026: B06 owner signup alerts and six-month promotional Pro grants (PR #190, includes the #178 directory).
+  - What changed:
+    - New-account alert: the app owner gets one email per new Song Room account, sent only from Production and only by the request that created the profile (Resend idempotency key `owner-signup/<userId>`). It can be turned off with `OWNER_SIGNUP_ALERTS_ENABLED=false`.
+    - `/admin/signups` shows a brand-red "Grant 6 months Pro" button beside each Free workspace that has no paid subscription. After confirmation, the database moves the workspace to Pro and records the grant in one transaction. The recipient gets a thank-you email once (key `promo-grant/<grantId>`), with a resend option if it fails.
+    - A daily pg_cron job (`expire-promotional-grants`, 03:17 UTC) returns expired grants to Free unless the workspace now pays. The Stripe webhook restores promotional Pro when a paid subscription ends early, including on Stripe retries.
+    - Database: migration `20261130160000_promotional_pro_grants.sql` (`promotional_grants` table and `grant_promotional_pro`, `expire_promotional_grants`, `restore_promotional_plan`, all service-role only). Applied to staging (functional test rolled back) and Production on 30 Nov.
+  - Files changed: `lib/appOwner.ts`, `lib/ownerSignupAlert.ts`, `lib/promotionalGrants.ts`, `lib/bootstrapAccount.ts`, `app/admin/signups/page.tsx`, `app/admin/signups/GrantProButton.tsx`, `app/admin/signups/signups.module.css`, `app/api/admin/grants/route.ts`, `app/api/stripe/webhook/route.ts`, `supabase/migrations/20261130160000_promotional_pro_grants.sql`, `tests/owner-signup-alert.test.mjs`, `tests/promotional-grants.test.mjs`, `tests/bootstrap-account.test.mjs`, `tests/api-access-boundaries.test.mjs`, `tests/signup-directory-access.test.mjs`, `LAUNCH_CHECKLIST.md`, `public-mvp-roadmap.md`.
+  - Notes: 676 unit tests, `tsc` and lint pass. User Preview check 30 Nov. The new-account alert is confirmed on the next real Production signup.

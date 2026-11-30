@@ -5,6 +5,7 @@ import type { AuthenticatedUser } from '@/lib/currentUser';
 import { normalizeAccountPlan, isMissingPlanColumnError, type AccountPlan } from '@/lib/plans';
 import { findValidActiveWorkspaceMembership, readActiveWorkspaceCookie } from '@/lib/activeWorkspace';
 import { RequestTiming } from '@/lib/requestTiming';
+import { scheduleOwnerSignupAlert } from '@/lib/ownerSignupAlert';
 
 interface ProfileRecord {
   id: string;
@@ -171,18 +172,33 @@ export async function bootstrapAccountForUser(
     profilePayload.avatar_url = user.avatarUrl;
   }
 
+  let createdProfile = false;
   const loadProfile = async () => {
-    if (preferExistingProfile) {
-      const existing = await supabaseServer
+    const existing = await supabaseServer
+      .from('profiles')
+      .select('id, email, display_name, created_at, updated_at, avatar_url')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    // A missing profile means this is the account's first visit. Insert-only,
+    // so when parallel first requests race exactly one of them gets the row
+    // back; that one alone reports the new account (B06).
+    if (!existing.error && !existing.data) {
+      const inserted = await supabaseServer
         .from('profiles')
-        .select('id, email, display_name, created_at, updated_at, avatar_url')
-        .eq('id', user.id)
+        .upsert(profilePayload, { onConflict: 'id', ignoreDuplicates: true })
+        .select('id, email, display_name, created_at, updated_at')
         .maybeSingle();
-      if (!existing.error && existing.data && existing.data.email === user.email
-        && existing.data.display_name === user.displayName
-        && (!user.avatarUrl || existing.data.avatar_url === user.avatarUrl)) {
-        return existing;
+      if (!inserted.error && inserted.data) {
+        createdProfile = true;
+        return inserted;
       }
+    }
+
+    if (preferExistingProfile && !existing.error && existing.data && existing.data.email === user.email
+      && existing.data.display_name === user.displayName
+      && (!user.avatarUrl || existing.data.avatar_url === user.avatarUrl)) {
+      return existing;
     }
 
     return supabaseServer
@@ -316,6 +332,15 @@ export async function bootstrapAccountForUser(
     } catch (refErr) {
       console.error('[bootstrap] Referral attribution error (non-fatal):', safeErrorDetails(refErr));
     }
+  }
+
+  if (createdProfile) {
+    scheduleOwnerSignupAlert({
+      userId: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      createdAt: (profile as ProfileRecord).created_at ?? new Date().toISOString(),
+    });
   }
 
   return {
