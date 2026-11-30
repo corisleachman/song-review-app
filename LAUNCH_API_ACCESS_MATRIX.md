@@ -258,3 +258,25 @@ User accepted member view and drag reorder; DB readback task B sort_order0/A1. E
 Guarded cleanup removed disposable account1ee43543-b6a2-4397-9679-518dd62fec30 and its exact synthetic song/related version/thread/comment/action/two tasks and owner membership. All eight fixture counts0; participant original membership count1, planFree/storage0/null Stripe unchanged. No Auth identity, real workspace/content, email/provider, payment or actual Storage object deleted. Browser returned to original dashboard. B40 application release proceeds after final PR87 checks; remaining S2 role/method, S4 and S5 review stays open.
 
 Staging L6 billing visibility passed for owner and regular member. The temporary fixture was removed. Hosted checkout, portal and activation enforcement remain open for signed-in members.
+
+## Live staging role matrix, 30 November 2026
+
+Run from clone-clean dc866e9 with `next dev` on a cloud session, connected to the staging Supabase project. The deployed Preview sits behind Vercel sign-in, so requests went to the local server; the database, auth and RLS were staging's. Two throwaway users were created pre-confirmed with the service role, signed in through a magic-link token (no CAPTCHA), and the member was added to the owner's workspace. Every denial was also checked in the database afterwards.
+
+| Who | Request | Expected | Result |
+| --- | --- | --- | --- |
+| Signed out | GET /api/workspace/invites, PATCH /api/songs/[songId]/visibility, POST /api/playlists | 401 | Pass |
+| Member | POST /api/billing/checkout, /activate, /portal | 403 | Pass |
+| Member | PATCH /api/workspace/plan (plan unchanged) | 403 | Pass |
+| Member | GET, POST /api/workspace/invites; PATCH /api/workspace/invites/[id] | 403 | Pass |
+| Member | DELETE /api/workspace/members/[owner] (owner still a member) | 403 | Pass |
+| Member | DELETE /api/songs/[songId] (song still there) | 403 | Pass |
+| Member | PATCH visibility is_public, public_comments_enabled (unchanged) | 403 | Pass |
+| Member | DELETE /api/songs/[songId]/public-comments/[commentId] (comment still there) | 403 | Pass |
+| Member | PATCH /api/songs/[songId] rename | 200 | Pass |
+| Member | Playlist create, rename, add song, make public, delete | 200/201 | Pass |
+| Owner | Visibility on, public comment delete, list invites, song delete, member removal | 200 | Pass |
+| Removed member | PATCH /api/songs/[songId] with the old workspace cookie | 403 | Pass |
+
+27/27 pass. Owner billing success paths were not called (no Stripe keys locally; covered by earlier sandbox checks). All test users, workspaces, songs, comments and playlists were deleted and the deletion verified.
+

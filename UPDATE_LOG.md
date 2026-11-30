@@ -10360,3 +10360,14 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - The L8 go/no-go pack (risks, rollback plan, support readiness and acceptances) is at https://claude.ai/artifact/XmwqNt2xHeAeiJiR92FWEx.
   - Files changed: `LAUNCH_API_ACCESS_MATRIX.md`, `LAUNCH_CHECKLIST.md`, `UPDATE_LOG.md`
   - Notes: No app code or database changed.
+
+- 30 November 2026: Live staging role matrix (docs only).
+  - What we were trying to achieve: prove with real signed-in accounts that members are blocked from owner-only routes, including the public sharing and public comment moderation that became owner-only today, while playlists stay open to members.
+  - What changed:
+    - Created a throwaway owner and member on staging with the service role (pre-confirmed, signed in by magic-link token, so no CAPTCHA). The member joined the owner's workspace.
+    - Ran the app from clone-clean dc866e9 locally against the staging database, because the deployed Preview is behind Vercel sign-in.
+    - 27/27 checks pass. Members get 403 on billing checkout/activate/portal, plan change, invites (list, send, revoke), member removal, song delete, public link and public comment toggles and public comment deletion, and the database is unchanged after each. Members can rename songs and create, edit, share and delete playlists. The owner can do all of the owner-only actions, a removed member is denied, and signed-out requests get 401.
+    - Deleted the test users, workspaces, songs, comments and playlists, and checked nothing was left.
+  - Files changed: `LAUNCH_API_ACCESS_MATRIX.md`, `LAUNCH_CHECKLIST.md`, `UPDATE_LOG.md`
+  - Notes: No app code or database schema changed. Owner billing success paths were not called. The deployed Preview itself was not hit.
+
