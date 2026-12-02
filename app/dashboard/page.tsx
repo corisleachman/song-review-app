@@ -75,6 +75,7 @@ interface BootstrapPayload {
   };
   workspace: {
     plan: AccountPlan;
+    storageBytesUsed?: number | null;
   };
 }
 
@@ -283,6 +284,7 @@ function DashboardContent() {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [viewerKey, setViewerKey] = useState<string | null>(null);
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
+  const [storageBytesUsed, setStorageBytesUsed] = useState<number | null>(null);
   const [bootstrapError, setBootstrapError] = useState<string | null>(null);
   const [workspacePlan, setWorkspacePlan] = useState<AccountPlan | null>(null);
   const [workspaceName, setWorkspaceName] = useState<string | null>(null);
@@ -498,6 +500,7 @@ function DashboardContent() {
           setViewerKey(payload.identity.userId);
           setWorkspaceId(payload.identity.workspaceId);
           setWorkspacePlan(payload.workspace.plan);
+          setStorageBytesUsed(typeof payload.workspace.storageBytesUsed === 'number' ? payload.workspace.storageBytesUsed : null);
           setWorkspaceName(payload.identity.workspaceName);
           setWorkspaceImageUrl(payload.identity.workspaceImageUrl ?? null);
           setMembershipRole(payload.identity.membershipRole);
@@ -1896,7 +1899,12 @@ function DashboardContent() {
         </div>
       )}
 
-      <StorageUsageNotice workspaceId={workspaceId} isOwner={membershipRole === 'owner'} />
+      <StorageUsageNotice
+        workspaceId={workspaceId}
+        isOwner={membershipRole === 'owner'}
+        plan={workspacePlan}
+        storageBytesUsed={storageBytesUsed}
+      />
 
       {/* Mobile tabs */}
       <div className={styles.mobileTabs}>

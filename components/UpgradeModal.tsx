@@ -36,10 +36,10 @@ async function loadUsage(signal: AbortSignal): Promise<WorkspaceUsage | null> {
   const response = await fetch('/api/workspace/usage', { cache: 'no-store', signal });
   if (!response.ok) return null;
   const payload = await response.json().catch(() => null) as Partial<WorkspaceUsage> | null;
-  if (!payload) return null;
+  if (!payload || (payload.viewerRole !== 'owner' && payload.viewerRole !== 'member')) return null;
   return {
     plan: normalizeAccountPlan(payload.plan),
-    viewerRole: payload.viewerRole === 'member' ? 'member' : 'owner',
+    viewerRole: payload.viewerRole,
     ownerName: typeof payload.ownerName === 'string' ? payload.ownerName : null,
     storageBytesUsed: typeof payload.storageBytesUsed === 'number' ? payload.storageBytesUsed : 0,
     storageLimitBytes: typeof payload.storageLimitBytes === 'number' ? payload.storageLimitBytes : 0,
@@ -123,6 +123,8 @@ export default function UpgradeModal({
   }, [isOpen, type]);
 
   const isMember = usage?.viewerRole === 'member';
+  // Sales actions only once ownership is positively confirmed.
+  const isConfirmedOwner = usage?.viewerRole === 'owner';
 
   // Record one impression per opening, once we know who is looking.
   useEffect(() => {
@@ -141,12 +143,17 @@ export default function UpgradeModal({
 
   // Until we know whether the viewer owns the workspace, show neutral copy
   // with no sales action, so members never see an upgrade CTA.
-  if (!usageLoaded || isMember) {
+  if (!isConfirmedOwner) {
+    const neutralTitle = type === 'collaborators' ? 'This workspace is full' : 'Not enough storage';
     const copy = isMember
       ? getMemberCopy(type, usage)
+      : !usageLoaded
+      ? { title: neutralTitle, body: 'Checking your plan\u2026' }
       : {
-          title: type === 'collaborators' ? 'This workspace is full' : 'Not enough storage',
-          body: 'Checking your plan\u2026',
+          title: neutralTitle,
+          body: type === 'collaborators'
+            ? 'This workspace has reached its collaborator limit. The workspace owner can upgrade the plan or free up a place.'
+            : 'There isn\u2019t enough storage left for this file. The workspace owner can upgrade the plan or free up space.',
         };
     return (
       <div
@@ -169,7 +176,7 @@ export default function UpgradeModal({
           <p id="upgrade-modal-description" className={styles.body}>{copy.body}</p>
           <div className={styles.actions}>
             <button type="button" className={styles.secondaryButton} onClick={handleDismiss}>
-              {isMember ? 'OK' : 'Not now'}
+              {usageLoaded ? 'OK' : 'Not now'}
             </button>
           </div>
         </div>

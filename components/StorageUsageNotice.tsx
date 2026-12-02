@@ -24,6 +24,8 @@ const WARNING_LEVELS = [95, 80] as const;
 interface StorageUsageNoticeProps {
   workspaceId: string | null;
   isOwner: boolean;
+  plan: AccountPlan | null;
+  storageBytesUsed: number | null;
 }
 
 function dismissalKey(workspaceId: string, level: number) {
@@ -38,7 +40,8 @@ function readDismissed(workspaceId: string, level: number) {
   }
 }
 
-export default function StorageUsageNotice({ workspaceId, isOwner }: StorageUsageNoticeProps) {
+// Usage comes from the canonical /api/dashboard response (owners only).
+export default function StorageUsageNotice({ workspaceId, isOwner, plan, storageBytesUsed }: StorageUsageNoticeProps) {
   const [state, setState] = useState<{
     plan: AccountPlan;
     used: number;
@@ -47,30 +50,19 @@ export default function StorageUsageNotice({ workspaceId, isOwner }: StorageUsag
   } | null>(null);
 
   useEffect(() => {
-    if (!workspaceId || !isOwner) {
+    if (!workspaceId || !isOwner || storageBytesUsed === null) {
       setState(null);
       return;
     }
-
-    const controller = new AbortController();
-    void fetch('/api/workspace/usage', { cache: 'no-store', signal: controller.signal })
-      .then(response => (response.ok ? response.json() : null))
-      .then((payload: { plan?: string; viewerRole?: string; storageBytesUsed?: number } | null) => {
-        if (controller.signal.aborted || !payload || payload.viewerRole !== 'owner') return;
-        const plan = normalizeAccountPlan(payload.plan);
-        const used = typeof payload.storageBytesUsed === 'number' ? payload.storageBytesUsed : 0;
-        const percent = getStoragePercent(plan, used);
-        const level = WARNING_LEVELS.find(candidate => percent >= candidate);
-        if (!level || readDismissed(workspaceId, level)) {
-          setState(null);
-          return;
-        }
-        setState({ plan, used, percent: Math.min(percent, 100), level });
-      })
-      .catch(() => undefined);
-
-    return () => controller.abort();
-  }, [workspaceId, isOwner]);
+    const resolvedPlan = normalizeAccountPlan(plan);
+    const percent = getStoragePercent(resolvedPlan, storageBytesUsed);
+    const level = WARNING_LEVELS.find(candidate => percent >= candidate);
+    if (!level || readDismissed(workspaceId, level)) {
+      setState(null);
+      return;
+    }
+    setState({ plan: resolvedPlan, used: storageBytesUsed, percent: Math.min(percent, 100), level });
+  }, [workspaceId, isOwner, plan, storageBytesUsed]);
 
   useEffect(() => {
     if (!state || !workspaceId) return;
