@@ -10383,3 +10383,10 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - Logged B54 (band delete permissions) as a think-it-through-later idea. Only owners can delete songs and versions for now.
   - Files changed: `supabase/migrations/20261202090000_delete_version_and_release_storage.sql`, `app/api/versions/[versionId]/route.ts`, `app/api/versions/create/route.ts`, `app/api/songs/[songId]/route.ts`, `lib/storageCleanup.ts`, `lib/versionPageReads.ts`, `app/songs/[id]/versions/[versionId]/page.tsx`, `app/songs/[id]/versions/[versionId]/version.module.css`, `tests/api-access-boundaries.test.mjs`, `tests/critical-contracts.test.mjs`, `PERMISSIONS_MODEL.md`, `PRODUCT_BACKLOG.md`, `LAUNCH_CHECKLIST.md`, `public-mvp-roadmap.md`, `UPDATE_LOG.md`
   - Notes: 699 unit tests and `tsc` pass. Database function installed on staging by the owner on 2 Dec (service-role only, checked). The owner deleted a version on the Preview and confirmed "That worked" on 2 Dec. Owner installed the Production database function on 2 Dec; checked service-role only.
+
+- 2 December 2026: Support reply time in the homepage FAQ (PR #206).
+  - What changed:
+    - Added the FAQ question "How do I get help, and how quickly will you reply?". It points to the in-app bug icon and hello@song-room.live, and says we aim to reply within two working days, as agreed in the L8 go/no-go pack.
+    - hello@song-room.live does not receive mail yet (Resend receiving is off and no forwarding is set up). Forwarding is a follow-up for the owner.
+  - Files changed: `public/marketing.html`
+  - Notes: Marketing page tests (9) and CI pass. User checked the Preview on 2 Dec ("Looks good").
