@@ -90,6 +90,7 @@ This should be a future role, not a silent reinterpretation of the existing `mem
 | Rename songs | Yes | Yes | No |
 | Upload cover art | Yes | Yes | No |
 | Delete songs | Yes | No | No |
+| Delete versions | Yes | No | No |
 | Upload versions | Yes | Yes | No |
 | Edit version labels/notes | Yes | Yes | No |
 | Create comments/replies | Yes | Yes | Yes |
@@ -147,6 +148,10 @@ This broadly matches the recommended collaborator model.
 `DELETE /api/songs/[songId]` now requires a canonical identity, verifies the song belongs to the active workspace, and restricts destructive deletion to the workspace owner.
 
 The dashboard also hides song delete controls for non-owner members. Later, we can consider allowing deletion by song creator if we add reliable creator tracking and a clear recovery model.
+
+#### Version deletion
+
+`DELETE /api/versions/[versionId]` (B53, 2 December 2026) requires a canonical identity, verifies the version's song belongs to the active workspace and restricts deletion to the workspace owner, matching song deletion. The `delete_version_and_release_storage` database function refuses a song's last version, releases the audio bytes and removes the row; comment threads on the version go with it. The Choose version dialog only shows the pencil edit control to owners. Wider band delete permissions are parked as B54.
 
 #### Version creation
 

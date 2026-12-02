@@ -166,18 +166,22 @@ export async function POST(req: NextRequest) {
       usedAtomicUploadFlow = false;
       console.warn('[versions/create] Upload integrity migration is not applied; using legacy allocation.');
 
-      const { count, error: countError } = await supabaseServer
+      // max + 1, not count + 1: deleted versions leave gaps (B53).
+      const { data: latestVersion, error: latestError } = await supabaseServer
         .from('song_versions')
-        .select('id', { count: 'exact', head: true })
-        .eq('song_id', songId);
+        .select('version_number')
+        .eq('song_id', songId)
+        .order('version_number', { ascending: false })
+        .limit(1)
+        .maybeSingle();
 
-      if (countError) throw countError;
+      if (latestError) throw latestError;
 
       const { data: legacyVersion, error: legacyInsertError } = await supabaseServer
         .from('song_versions')
         .insert([{
           song_id: songId,
-          version_number: (count ?? 0) + 1,
+          version_number: (latestVersion?.version_number ?? 0) + 1,
           label: normalizedLabel,
           notes: normalizedNotes,
           file_path: filePath,

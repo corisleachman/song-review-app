@@ -2045,6 +2045,108 @@
   font-weight: 700;
 }
 
+/* B53: owner-only version delete inside Choose version */
+.versionModalHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.versionModalEdit {
+  background: transparent;
+  border: 1px solid transparent;
+  color: rgba(255,255,255,0.6);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 0;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 28px;
+}
+.versionModalEdit:hover { color: #F4EDE4; background: rgba(255,255,255,0.08); }
+.versionModalEditActive { color: #F4EDE4; border-color: rgba(255,255,255,0.3); }
+.versionModalEdit:disabled { opacity: 0.5; cursor: default; }
+.versionModalHint,
+.versionModalError {
+  margin: 0;
+  padding: 10px 20px 0;
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.6);
+}
+.versionModalError { color: var(--color-primary-readable, #ED4D3B); }
+.versionModalRow {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+.versionModalRow .versionModalItem { flex: 1; min-width: 0; }
+.versionModalItem:disabled { cursor: default; opacity: 0.6; }
+.versionModalDelete {
+  flex: 0 0 auto;
+  width: 36px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 0;
+  color: rgba(255,255,255,0.7);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.versionModalDelete:hover,
+.versionModalDelete:focus-visible {
+  color: #F4EDE4;
+  border-color: var(--color-primary-readable, #ED4D3B);
+  background: rgba(192,57,43,0.15);
+}
+.versionModalDelete:disabled { opacity: 0.4; cursor: default; }
+.versionDeleteConfirm {
+  border: 1px solid var(--color-primary-readable, #ED4D3B);
+  background: rgba(192,57,43,0.1);
+  padding: 12px;
+  margin: 2px 0;
+}
+.versionDeleteQuestion {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #F4EDE4;
+}
+.versionDeleteDetail {
+  margin: 0 0 12px;
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.7);
+}
+.versionDeleteActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.versionDeleteCancel,
+.versionDeleteConfirmBtn {
+  border-radius: 0;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 36px;
+}
+.versionDeleteCancel {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #F4EDE4;
+}
+.versionDeleteConfirmBtn {
+  background: #C0392B;
+  border: 1px solid #C0392B;
+  color: #fff;
+}
+.versionDeleteConfirmBtn:hover { background: #A93226; }
+.versionDeleteCancel:disabled,
+.versionDeleteConfirmBtn:disabled { opacity: 0.6; cursor: default; }
+
 /* ── Mobile bottom nav — desktop is completely unaffected ── */
 .mobileBottomNav {
   display: none;
@@ -2482,6 +2584,11 @@
     width: 44px;
     height: 44px;
   }
+
+  .versionModalDelete { width: 44px; }
+  .versionModalEdit { min-width: 44px; min-height: 44px; }
+  .versionDeleteCancel,
+  .versionDeleteConfirmBtn { min-height: 44px; }
 
   .actionToggle {
     position: relative;

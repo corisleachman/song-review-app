@@ -915,3 +915,30 @@ Cycles v1 showed browser playback denial and waveform timeout on 11 November. Ke
 The mobile song version page omits Share from its bottom navigation. Expose the existing Share Song dialog there so users can create and copy a public listen link under the existing sharing rules. Verify the dialog on a phone viewport and public streaming and revocation with a disposable song.
 
 15 November 2026: User confirmed the Production mobile share flow passed after PR #176.
+
+## B53. Delete song versions from Choose version
+
+Requested 30 November 2026. 2 December 2026: owner chose the "Are you sure?" inline confirm (not hold-to-delete) and owner-only delete. Built in [PR #201](https://github.com/corisleachman/song-review-app/pull/201).
+
+- Reported problem: once a version is uploaded there is no way to remove it. A mistaken or superseded upload stays in the version progression for good. The app has song delete (owner only) and version rename, but no version delete route or button.
+- Proposed UI: a pencil button in the Choose version modal header switches it into edit mode. Each row shows a delete cross. Tapping a cross turns that row into an inline confirm: "Delete v6 'first lead attempt'? Its 4 comment threads go with it." with Delete and Cancel. Pencil again (or Done) leaves edit mode. A 2-second hold-to-delete ring was considered; inline confirm is recommended because it works the same with mouse, touch, keyboard and VoiceOver, does not clash with long-press on iOS, and gives room to say what else is lost.
+- Only version: no cross. The row says to delete the song instead.
+- Version being viewed: allowed. After delete, open the newest remaining version.
+- Latest version: allowed. Public listen links, playlists and embeds then play the previous version. Mention this in the confirm when the song is public.
+- Comments: `comment_threads` cascade on version delete, so threads and replies are removed. Actions resolved in that version keep their action and lose the version link (`ON DELETE SET NULL`). Show the thread count in the confirm.
+- Numbering: keep existing numbers; never renumber, because comments, emails and conversations refer to "v5". New uploads take max + 1, so deleting the latest v7 and re-uploading gives a new v7; deleting a middle version leaves a gap. The legacy count + 1 fallback in `app/api/versions/create/route.ts` would collide after a gap and should be removed or switched to max + 1.
+- Storage: add a `delete_version_and_release_storage` database function mirroring `delete_song_and_release_storage`: lock the song and version, subtract finalized bytes from `accounts.storage_bytes_used`, delete the row, return the file path. The route then removes the object from `song-files` and returns `storageCleanupPending` on failure, like song delete.
+- Old links: an email or bookmark to a deleted version should land on the song's newest version with a short "That version was deleted" note instead of an error.
+- Permissions: owner only, matching song delete and the 30 November owner-only decisions in PERMISSIONS_MODEL.md. Wider band permissions are parked as B54.
+- Verification: route tests for owner, member, outsider, only version and cross-workspace ids; storage counter and object removal on staging; modal on phone and desktop with keyboard.
+
+## B54. Band delete permissions (think it through later)
+
+Logged 2 December 2026 at the owner's request. Idea only: not scheduled, not approved for implementation, and not a launch item.
+
+- Today: only the workspace owner can delete songs and versions (B53). Keep it that way for simplicity.
+- Why revisit: bands are complicated. Members fall out, fight over control, and leave. Who may delete shared work can matter a lot in those moments.
+- Possible direction: a workspace setting that switches between "Anyone can delete" and "Only the owner can delete".
+- Open problem: only the owner could reach that setting, so it doesn't settle a dispute with the owner. Ownership transfer and what happens when the owner leaves would need thinking through alongside it.
+- Explicitly not wanted: a system where every band member must approve a delete. Too complicated for the benefit.
+- Next step: the owner thinks it through. No engineering work until then.

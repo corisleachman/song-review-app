@@ -2699,6 +2699,15 @@ See `TIER_SIGNUP_AND_UPGRADE_JOURNEY.md` for the route contract, acceptance crit
   - public song sharing and public comment moderation are owner-only; playlists stay open to members (`PERMISSIONS_MODEL.md`)
 - Remaining L6: hosted signed-in role matrix, Supabase provider waits (SU-550614/SU-552619), VoiceOver and physical iPad, B43 staging webhook hosting, B06 owner directory
 
+## 2026-12-02 — B53 delete song versions (PR #201)
+
+- Slice / change name: B53 owner-only version deletion from the Choose version dialog
+- Status: Later, P2 (not a launch blocker). User Preview pass on 2 Dec; database function live on staging and Production.
+- Outcome:
+  - the workspace owner can delete a version after an "Are you sure?" confirm that names the comment threads going with it
+  - a song always keeps at least one version, and deleted audio is removed and credited back to storage
+- Queued: B54 band delete permissions (think it through later; no build)
+
 ## 2026-11-30 — B06 owner signup alerts and promotional Pro (PR #190)
 
 - Slice / change name: B06 application-owner admin (signup directory, new-account alerts, six-month promotional Pro grants)
