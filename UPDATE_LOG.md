@@ -10398,4 +10398,4 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - Switches: `SERVER_ERROR_ALERTS_ENABLED=false` or `EMAIL_NOTIFICATIONS_ENABLED=false` turn the alerts off. They never run on Preview or Development.
     - Part of the L8 monitoring conditions; UptimeRobot (set up by the owner on 2 Dec) checks the homepage, `/api/auth/email/config` and `/api/health`.
   - Files changed: `app/api/health/route.ts`, `lib/serverErrorAlert.ts`, `instrumentation.ts`, `tests/server-error-alert.test.mjs`, `LAUNCH_API_ACCESS_MATRIX.md`, `UPDATE_LOG.md`
-  - Notes: 11 new tests and the full suite (710) pass, `tsc` passes, CI green. Preview `/api/health` returned ok against the staging database.
+  - Notes: 12 new tests and the full suite (711) pass; a failed provider submission is retried by a later error after 5 minutes, `tsc` passes, CI green. Preview `/api/health` returned ok against the staging database.

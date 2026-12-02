@@ -86,11 +86,22 @@ test('the console hook still sends when called outside a request', async () => {
   assert.equal(sent.length, 1);
 });
 
-test('a refused repeat key from another instance is handled quietly', async () => {
-  const { mod, warnings } = alertModule({ sendResult: { error: { name: 'invalid_idempotent_request' } } });
-  await mod.sendServerErrorAlert('[x] error:');
-  assert.equal(warnings.length, 1);
-  assert.doesNotMatch(JSON.stringify(warnings), /invalid_idempotent_request/);
+test('a refused repeat key from another instance counts as sent for the hour', async () => {
+  const { mod, sent, warnings } = alertModule({ sendResult: { error: { name: 'invalid_idempotent_request' } } });
+  await mod.sendServerErrorAlert('[x] error:', new Date('2026-12-02T16:00:00Z'));
+  await mod.sendServerErrorAlert('[x] error:', new Date('2026-12-02T16:30:00Z'));
+  assert.equal(sent.length, 1);
+  assert.equal(warnings.length, 0);
+});
+
+test('a failed submission is retried by a later error after a backoff', async () => {
+  const { mod, sent, warnings } = alertModule({ sendResult: { error: { name: 'rate_limit_exceeded', message: 'PRIVATE' } } });
+  await mod.sendServerErrorAlert('[x] error:', new Date('2026-12-02T16:00:00Z'));
+  await mod.sendServerErrorAlert('[x] error:', new Date('2026-12-02T16:02:00Z'));
+  assert.equal(sent.length, 1);
+  await mod.sendServerErrorAlert('[x] error:', new Date('2026-12-02T16:10:00Z'));
+  assert.equal(sent.length, 2);
+  assert.doesNotMatch(JSON.stringify(warnings), /PRIVATE|rate_limit/);
 });
 
 test('health check reports only ok or error, never details', async () => {

@@ -13,6 +13,10 @@ const LOGS_URL = 'https://vercel.com/corisleachmans-projects/song-review-app-v2/
 const ORIGIN = 'https://www.song-room.live';
 
 let lastHourSent: string | null = null;
+let retryAfterMs = 0;
+const RETRY_BACKOFF_MS = 5 * 60 * 1000;
+// Resend refuses a repeat idempotency key when another instance already sent this hour's email.
+const ALREADY_SENT_ERRORS = new Set(['invalid_idempotent_request', 'concurrent_idempotent_requests']);
 let installed = false;
 
 export function alertHourKey(now: Date): string {
@@ -61,7 +65,9 @@ export async function sendServerErrorAlert(label: unknown, now = new Date()): Pr
   if (!alertsEnabled()) return;
   const hour = alertHourKey(now);
   if (lastHourSent === hour) return;
-  lastHourSent = hour;
+  if (now.getTime() < retryAfterMs) return;
+  lastHourSent = hour; // Also guards concurrent calls while this one is in flight.
+  let delivered = false;
   try {
     const message = buildServerErrorAlertEmail(alertArea(label), now);
     const result = await new Resend(process.env.RESEND_API_KEY!.trim()).emails.send({
@@ -71,10 +77,16 @@ export async function sendServerErrorAlert(label: unknown, now = new Date()): Pr
       html: message.html,
       text: message.text,
     }, { idempotencyKey: `server-error-alert/${hour}` });
-    // A repeat key from another instance is refused: that hour's email already went.
-    if (result.error) console.warn('[server-error-alert] Alert not sent by provider.');
+    const errorName = (result.error as { name?: unknown } | null)?.name;
+    delivered = !result.error || (typeof errorName === 'string' && ALREADY_SENT_ERRORS.has(errorName));
+    if (!delivered) console.warn('[server-error-alert] Alert not sent by provider.');
   } catch {
     console.warn('[server-error-alert] Could not submit the alert.');
+  }
+  if (!delivered) {
+    // Let a later error this hour try again, after a short backoff.
+    lastHourSent = null;
+    retryAfterMs = now.getTime() + RETRY_BACKOFF_MS;
   }
 }
 
