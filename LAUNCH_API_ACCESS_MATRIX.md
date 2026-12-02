@@ -2,7 +2,7 @@
 
 1 November 2026, release source `8f02fb7a`. Part of [S2 security closeout](LAUNCH_CHECKLIST.md#current-stage-l5-security-closeout).
 
-This inventory classifies all 68 API route files of 1 November; five routes added since were classified on 30 November 2026, so all 73 current route files are listed by intended boundary; forwarded settings GET/POST methods are included. Helper references are text matches to guide inspection, not proof of authentication or authorisation. Public, auth-entry, webhook and internal routes need their own boundary classification. No negative-access test is marked passed by this inventory.
+This inventory classifies all 68 API route files of 1 November; five routes added since were classified on 30 November 2026, so all 73 current route files are listed (74 with `/api/health`, added 2 December) by intended boundary; forwarded settings GET/POST methods are included. Helper references are text matches to guide inspection, not proof of authentication or authorisation. Public, auth-entry, webhook and internal routes need their own boundary classification. No negative-access test is marked passed by this inventory.
 
 Beta exception accepted 4 November 2026: S2 exits on the layered evidence and limits in [the accepted review](LAUNCH_SECURITY_REVIEW.md#remaining-l5-beta-closeout-proposal4-november2026). Pending cells below remain unperformed. Consolidated journeys carry to L6. The original exhaustive procedure is retained for further coverage.
 
@@ -37,6 +37,7 @@ For each method, record the final route class, identity check, resource/workspac
 | `/api/dashboard/summary` | Session + resource/workspace scope | GET | `resolveCanonicalIdentity` | Hosted signed-out methods 401 in staging/Production (2 Nov); Local handler tests pass; signed-in role matrix pending |
 | `/api/email/notify-thread` | Signed internal request | POST | `verifyInternalRequest` | Local handler tests pass; hosted negatives pending |
 | `/api/feedback` | Public submission / optional identity | POST | Canonical optional user; trusted visitor IP; DB atomic five/hour; RLS denies direct clients | PR #72: staging HTTP ten simultaneous -> five saved/five 429; SQL quota/expiry/failure/direct-role cases pass both DBs. Production no-write validation/honeypot pass. Fixtures removed; no provider emails |
+| `/api/health` | Public uptime check | GET | No identity; one head-only read of `accounts` with the service client; returns only ok/error | Local handler tests pass (`server-error-alert.test.mjs`). Added 2 Dec 2026 |
 | `/api/invites/[token]/accept` | Session + resource/workspace scope | POST | `getCurrentAuthenticatedUser` | Hosted signed-out methods 401 in staging/Production (2 Nov); B35 hosted staging acceptance and post-removal replay rejection passed. Other signed-in roles remain open |
 | `/api/invites/[token]` | Public token lookup | GET | Inspect route / delegated helper | Not yet exercised |
 | `/api/media/artwork` | Signed artwork token; session or explicit public song/playlist scope | GET | Token check, then `resolveCanonicalIdentity` for workspace scope, or current public sharing for public scope | Local handler tests pass; hosted matrix pending. Added 30 Nov 2026 |

@@ -10390,3 +10390,12 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - hello@song-room.live does not receive mail yet (Resend receiving is off and no forwarding is set up). Forwarding is a follow-up for the owner.
   - Files changed: `public/marketing.html`
   - Notes: Marketing page tests (9) and CI pass. User checked the Preview on 2 Dec ("Looks good").
+
+- 2 December 2026: Database health check and hourly server-error alert emails (PR #209).
+  - What changed:
+    - New public `/api/health` route for uptime monitoring. It does one head-only read of `accounts` and returns only `{"status":"ok","database":"ok"}` (200) or `error` (503), never data or error details.
+    - In Production, any server `console.error` and any uncaught request error (through `instrumentation.ts`) emails the owner. It sends at most one email per clock hour, using the hour as the Resend idempotency key so separate instances can't send duplicates. The email holds only a cleaned fixed log label, the time and a link to the Vercel error logs.
+    - Switches: `SERVER_ERROR_ALERTS_ENABLED=false` or `EMAIL_NOTIFICATIONS_ENABLED=false` turn the alerts off. They never run on Preview or Development.
+    - Part of the L8 monitoring conditions; UptimeRobot (set up by the owner on 2 Dec) checks the homepage, `/api/auth/email/config` and `/api/health`.
+  - Files changed: `app/api/health/route.ts`, `lib/serverErrorAlert.ts`, `instrumentation.ts`, `tests/server-error-alert.test.mjs`, `LAUNCH_API_ACCESS_MATRIX.md`, `UPDATE_LOG.md`
+  - Notes: 12 new tests and the full suite (711) pass; a failed provider submission is retried by a later error after 5 minutes, `tsc` passes, CI green. Preview `/api/health` returned ok against the staging database.
