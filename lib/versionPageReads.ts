@@ -186,12 +186,18 @@ export async function listFinalizedVersionsForWorkspace(songId: string, workspac
 
   const { data, error } = await supabaseServer
     .from('song_versions')
-    .select('id, song_id, version_number, label, notes, file_path, file_name, created_by, created_at')
+    .select('id, song_id, version_number, label, notes, file_path, file_name, created_by, created_at, comment_threads(count)')
     .eq('song_id', songId)
     .not('upload_finalized_at', 'is', null)
     .order('version_number', { ascending: false });
 
   if (error) throw error;
 
-  return { status: 200, body: { versions: (data || []).map(withVersionDisplayName) } };
+  // The thread count lets the delete confirm say what else will be removed.
+  const versions = (data || []).map(row => {
+    const { comment_threads: threadCount, ...version } = row as typeof row & { comment_threads?: Array<{ count?: number }> | null };
+    return withVersionDisplayName({ ...version, comment_thread_count: threadCount?.[0]?.count ?? 0 });
+  });
+
+  return { status: 200, body: { versions } };
 }

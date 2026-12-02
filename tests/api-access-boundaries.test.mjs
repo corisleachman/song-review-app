@@ -256,6 +256,56 @@ for (const role of ['admin', 'member']) {
   });
 }
 
+// B53: version deletion is owner-only and releases storage through one RPC.
+function versionDeleteHarness(role, { rpcResult = { data: [{ file_path: 'song-files/workspace-a/v2.mp3', released_bytes: 10, next_version_id: 'version-1' }], error: null }, versionSong = song } = {}) {
+  const rpcCalls = [];
+  const removed = [];
+  const h = routeHarness('app/api/versions/[versionId]/route.ts', {
+    identity: role ? session(role) : null,
+    tables: { songs: [song, foreignSong], song_versions: [{ id: 'version-2', song_id: versionSong.id, file_path: 'PRIVATE-AUDIO' }] },
+    rpc: async (name, args) => { rpcCalls.push([name, args]); return rpcResult; },
+    storage: { from: bucket => ({ remove: async paths => { removed.push([bucket, paths]); return { error: null }; } }) },
+  });
+  return { ...h, rpcCalls, removed };
+}
+
+for (const role of ['admin', 'member']) {
+  test(`version deletion ${role} is refused before the delete RPC`, async () => {
+    const h = versionDeleteHarness(role);
+    const response = await h.handler.DELETE(jsonRequest({}, 'DELETE'), params({ versionId: 'version-2' }));
+    assert.equal(response.status, 403);
+    assert.deepEqual(h.rpcCalls, []);
+    assert.deepEqual(h.removed, []);
+    assert.deepEqual(h.writes, []);
+  });
+}
+
+test('version deletion: owner cannot delete another workspace version', async () => {
+  const h = versionDeleteHarness('owner', { versionSong: foreignSong });
+  const response = await h.handler.DELETE(jsonRequest({}, 'DELETE'), params({ versionId: 'version-2' }));
+  assert.equal(response.status, 403);
+  assert.deepEqual(h.rpcCalls, []);
+  assert.doesNotMatch(await response.text(), /PRIVATE/);
+});
+
+test('version deletion: owner deletes through the RPC and removes the audio object', async () => {
+  const h = versionDeleteHarness('owner');
+  const response = await h.handler.DELETE(jsonRequest({}, 'DELETE'), params({ versionId: 'version-2' }));
+  assert.equal(response.status, 200);
+  assert.deepEqual(h.rpcCalls, [['delete_version_and_release_storage', { p_version_id: 'version-2', p_account_id: 'workspace-a' }]]);
+  assert.deepEqual(h.removed, [['song-files', ['workspace-a/v2.mp3']]]);
+  assert.deepEqual(await response.json(), { success: true, nextVersionId: 'version-1', storageCleanupPending: false });
+});
+
+for (const [code, status] of [['23514', 409], ['P0002', 404], ['42501', 403]]) {
+  test(`version deletion: database refusal ${code} returns ${status} without Storage removal`, async () => {
+    const h = versionDeleteHarness('owner', { rpcResult: { data: null, error: { code, message: 'refused' } } });
+    const response = await h.handler.DELETE(jsonRequest({}, 'DELETE'), params({ versionId: 'version-2' }));
+    assert.equal(response.status, status);
+    assert.deepEqual(h.removed, []);
+  });
+}
+
 for (const result of ['accepted', 'already_accepted', 'already_used', 'expired']) {
   test(`invite acceptance ${result} respects canonical identity and only switches workspace on success`, async () => {
     const calls = [], workspaceReads = [], cookieWrites = [];
@@ -413,7 +463,7 @@ for (const [route, methods] of [
   ['songs/[songId]/visibility/route.ts', ['PATCH']],
   ['songs/[songId]/public-comments/route.ts', ['GET']],
   ['songs/[songId]/public-comments/[commentId]/route.ts', ['DELETE']],
-  ['versions/[versionId]/route.ts', ['PATCH']],
+  ['versions/[versionId]/route.ts', ['PATCH', 'DELETE']],
   ['versions/[versionId]/threads/route.ts', ['GET']],
   ['versions/[versionId]/finalize/route.ts', ['POST', 'DELETE']],
   ['playlists/route.ts', ['GET', 'POST']],

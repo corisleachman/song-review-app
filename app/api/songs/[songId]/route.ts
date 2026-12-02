@@ -5,46 +5,10 @@ import { resolveCanonicalIdentity } from '@/lib/canonicalIdentity';
 import { isSongStatus } from '@/lib/songWorkflow';
 import { supabaseServer } from '@/lib/supabaseServer';
 import { readSongForWorkspace } from '@/lib/versionPageReads';
+import { normalizeStorageObjectPath, removeStorageObjects } from '@/lib/storageCleanup';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
-
-const STORAGE_DELETE_BATCH_SIZE = 100;
-
-function normalizeStorageObjectPath(value: string | null | undefined, bucket: string) {
-  const trimmed = value?.trim() ?? '';
-  if (!trimmed) return null;
-
-  const marker = `/storage/v1/object/public/${bucket}/`;
-  try {
-    if (/^https?:\/\//i.test(trimmed)) {
-      const pathname = new URL(trimmed).pathname;
-      const markerIndex = pathname.indexOf(marker);
-      if (markerIndex < 0) return null;
-      return decodeURIComponent(pathname.slice(markerIndex + marker.length)) || null;
-    }
-  } catch {
-    return null;
-  }
-
-  const bucketPrefix = `${bucket}/`;
-  return trimmed.startsWith(bucketPrefix) ? trimmed.slice(bucketPrefix.length) : trimmed;
-}
-
-async function removeStorageObjects(bucket: string, paths: string[]) {
-  let cleanupPending = false;
-
-  for (let index = 0; index < paths.length; index += STORAGE_DELETE_BATCH_SIZE) {
-    const batch = paths.slice(index, index + STORAGE_DELETE_BATCH_SIZE);
-    const { error } = await supabaseServer.storage.from(bucket).remove(batch);
-    if (error) {
-      cleanupPending = true;
-      console.warn(`[songs/delete] ${bucket} cleanup will need retry:`, safeErrorDetails(error));
-    }
-  }
-
-  return cleanupPending;
-}
 
 export async function GET(req: NextRequest, props: { params: Promise<{ songId: string }> }) {
   const params = await props.params;

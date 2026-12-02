@@ -1801,6 +1801,30 @@ test('song deletion releases finalized bytes atomically and never underflows quo
   ], 'song deletion migration');
 });
 
+test('version deletion is owner-only, keeps one version and releases bytes atomically', () => {
+  const route = read('app/api/versions/[versionId]/route.ts');
+  assertIncludesAll(route, [
+    "workspaceId !== resolved.identity.workspaceId",
+    "resolved.identity.membershipRole !== 'owner'",
+    "supabaseServer.rpc('delete_version_and_release_storage'",
+    "p_account_id: resolved.identity.workspaceId",
+    "removeStorageObjects('song-files', audioPath ? [audioPath] : [])",
+  ], 'version deletion route');
+
+  const migration = compactSql('supabase/migrations/20261202090000_delete_version_and_release_storage.sql');
+  assertIncludesAll(migration, [
+    'WHERE id = target_song_id AND account_id = p_account_id FOR UPDATE',
+    'WHERE song_id = target_song_id FOR UPDATE',
+    'AND sv.upload_finalized_at IS NOT NULL',
+    "RAISE EXCEPTION 'A song must keep at least one version' USING ERRCODE = '23514'",
+    'WHERE id = p_account_id FOR UPDATE',
+    'SET storage_bytes_used = greatest(0, coalesce(storage_bytes_used, 0) - bytes_to_release)',
+    'DELETE FROM public.song_versions WHERE id = p_version_id',
+    'REVOKE ALL ON FUNCTION public.delete_version_and_release_storage(UUID, UUID) FROM PUBLIC, anon, authenticated',
+    'GRANT EXECUTE ON FUNCTION public.delete_version_and_release_storage(UUID, UUID) TO service_role',
+  ], 'version deletion migration');
+});
+
 test('privileged upload and deletion functions remain service-role-only', () => {
   const migrations = [
     compactSql('supabase/migrations/20260811130000_version_upload_integrity.sql'),

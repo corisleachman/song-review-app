@@ -88,6 +88,7 @@ interface Version {
   file_name: string;
   created_by: string;
   created_at?: string;
+  comment_thread_count?: number;
 }
 
 interface Song {
@@ -604,6 +605,10 @@ function VersionPageInner() {
   const [commentsOverlayMode, setCommentsOverlayMode] = useState(false);
   const [editingLabel, setEditingLabel] = useState(false);
   const [showVersionModal, setShowVersionModal] = useState(false);
+  const [versionEditMode, setVersionEditMode] = useState(false);
+  const [confirmDeleteVersionId, setConfirmDeleteVersionId] = useState<string | null>(null);
+  const [deletingVersionId, setDeletingVersionId] = useState<string | null>(null);
+  const [versionDeleteError, setVersionDeleteError] = useState<string | null>(null);
   const [labelDraft, setLabelDraft] = useState('');
   const [newComment, setNewComment] = useState('');
   const [commentError, setCommentError] = useState<string | null>(null);
@@ -637,6 +642,8 @@ function VersionPageInner() {
   const [mobileReactiveStripWidth, setMobileReactiveStripWidth] = useState(700);
   const [showShareModal, setShowShareModal] = useState(false);
   const canManageSharing = membershipRoleForNav === 'owner';
+  // B53: deleting versions is owner-only, like deleting songs.
+  const canDeleteVersions = membershipRoleForNav === 'owner';
   const [shareToggling, setShareToggling] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
   const [shareUrl, setShareUrl] = useState(`/listen/${songId}`);
@@ -667,7 +674,13 @@ function VersionPageInner() {
   const closeUploadVersionDialog = useCallback(() => {
     if (!uploadingVersion) setShowUploadVersionModal(false);
   }, [uploadingVersion]);
-  const closeVersionPickerDialog = useCallback(() => setShowVersionModal(false), []);
+  const closeVersionPickerDialog = useCallback(() => {
+    if (deletingVersionId) return;
+    setShowVersionModal(false);
+    setVersionEditMode(false);
+    setConfirmDeleteVersionId(null);
+    setVersionDeleteError(null);
+  }, [deletingVersionId]);
   const closeCommentsSurface = useCallback(() => setCommentsSurfaceOpen(false), []);
 
   useDialogFocus(showShareModal, closeShareDialog, shareDialogRef);
@@ -1602,6 +1615,10 @@ function VersionPageInner() {
       console.error('Version page load error:', error);
       const message = error instanceof Error ? error.message : 'Could not load this version.';
       const status = error instanceof VersionPageRequestError ? error.status : null;
+      // A link to a deleted version opens the song's newest version instead.
+      if (status === 404 && message === 'Version not found' && await openNewestVersionAfterMissing()) {
+        return false;
+      }
       loadErrorMessage = message;
       setInitError({ message, status });
       showStatusToast(message);
@@ -1611,6 +1628,20 @@ function VersionPageInner() {
         loadingCleared: true,
         hasInitError: Boolean(loadErrorMessage),
       });
+      return false;
+    }
+  }
+
+  async function openNewestVersionAfterMissing() {
+    try {
+      const response = await fetch(`/api/songs/${songId}/versions`, { cache: 'no-store' });
+      if (!response.ok) return false;
+      const payload = await response.json().catch(() => null) as { versions?: Array<{ id?: string }> } | null;
+      const newestId = payload?.versions?.[0]?.id;
+      if (!newestId || newestId === versionId) return false;
+      router.replace(`/songs/${songId}/versions/${newestId}?deleted=1`);
+      return true;
+    } catch {
       return false;
     }
   }
@@ -1721,6 +1752,14 @@ function VersionPageInner() {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }, [searchParams, loading, versionId, actions.length, threads.length]);
+
+  const deletedNoticeShownRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (loading || searchParams.get('deleted') !== '1') return;
+    if (deletedNoticeShownRef.current === versionId) return;
+    deletedNoticeShownRef.current = versionId;
+    showStatusToast('Version deleted. Showing the latest version.');
+  }, [searchParams, loading, versionId, showStatusToast]);
 
   const initWaveSurfer = useCallback(async (container: HTMLDivElement, url: string) => {
     const loadId = ++waveLoadIdRef.current;
@@ -2001,6 +2040,41 @@ function VersionPageInner() {
     router.push(path);
     return true;
   }, [confirmDiscardCommentDraft, router, stopPlayback]);
+
+  // B53: owner-only delete from the Choose version dialog. The server refuses
+  // the last version; deleting the open version moves to the newest remaining.
+  const deleteVersion = useCallback(async (target: Version) => {
+    setDeletingVersionId(target.id);
+    setVersionDeleteError(null);
+    try {
+      const response = await fetch(`/api/versions/${target.id}`, { method: 'DELETE' });
+      const payload = await response.json().catch(() => null) as { error?: string; nextVersionId?: string | null } | null;
+      if (!response.ok) {
+        throw new Error(payload?.error || 'Could not delete this version. Please try again.');
+      }
+
+      const remaining = versionsRef.current.filter(v => v.id !== target.id);
+      versionsRef.current = remaining;
+      setVersions(remaining);
+      setConfirmDeleteVersionId(null);
+
+      if (target.id === versionId) {
+        const nextId = payload?.nextVersionId || remaining[0]?.id;
+        setShowVersionModal(false);
+        setVersionEditMode(false);
+        stopPlayback();
+        router.replace(nextId ? `/songs/${songId}/versions/${nextId}?deleted=1` : '/dashboard');
+        return;
+      }
+
+      if (remaining.length <= 1) setVersionEditMode(false);
+      showStatusToast(`Deleted ${target.display_name || getVersionDisplayLabel(target)}`);
+    } catch (error) {
+      setVersionDeleteError(error instanceof Error ? error.message : 'Could not delete this version. Please try again.');
+    } finally {
+      setDeletingVersionId(null);
+    }
+  }, [router, showStatusToast, songId, stopPlayback, versionId]);
 
   const pauseForComment = useCallback(() => {
     playRequestedRef.current = false;
@@ -3822,33 +3896,117 @@ function VersionPageInner() {
           >
             <div className={styles.versionModalHeader}>
               <h3 id="version-picker-dialog-title" className={styles.versionModalTitle}>Choose version</h3>
-              <button type="button" className={styles.versionModalClose} onClick={closeVersionPickerDialog} aria-label="Close version picker">✕</button>
+              <div className={styles.versionModalHeaderActions}>
+                {canDeleteVersions && versions.length > 1 && (
+                  <button
+                    type="button"
+                    className={`${styles.versionModalEdit} ${versionEditMode ? styles.versionModalEditActive : ''}`}
+                    onClick={() => {
+                      setVersionEditMode(mode => !mode);
+                      setConfirmDeleteVersionId(null);
+                      setVersionDeleteError(null);
+                    }}
+                    aria-pressed={versionEditMode}
+                    aria-label={versionEditMode ? 'Finish editing versions' : 'Edit versions'}
+                    disabled={Boolean(deletingVersionId)}
+                  >
+                    {versionEditMode ? 'Done' : (
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                      </svg>
+                    )}
+                  </button>
+                )}
+                <button type="button" className={styles.versionModalClose} onClick={closeVersionPickerDialog} aria-label="Close version picker">✕</button>
+              </div>
             </div>
+            {versionEditMode && (
+              <p className={styles.versionModalHint}>Choose ✕ to delete a version.</p>
+            )}
+            {versionDeleteError && (
+              <p className={styles.versionModalError} role="alert">{versionDeleteError}</p>
+            )}
             <div className={styles.versionModalList}>
-              {versions.map(v => (
-                <button
-                  key={v.id}
-                  type="button"
-                  className={`${styles.versionModalItem} ${v.id === versionId ? styles.versionModalItemActive : ''}`}
-                  onClick={() => {
-                    if (v.id === versionId) {
-                      setShowVersionModal(false);
-                      return;
-                    }
-                    setShowVersionModal(false);
-                    navigateFromReview(`/songs/${songId}/versions/${v.id}`);
-                  }}
-                  aria-current={v.id === versionId ? 'true' : undefined}
-                >
-                  <span className={styles.versionModalLabel}>{v.display_name || getVersionDisplayLabel(v)}</span>
-                  <span className={styles.versionModalMeta}>
-                    {v.created_by} · v{v.version_number}
-                  </span>
-                  {v.id === versionId && (
-                    <span className={styles.versionModalTick}>✓</span>
-                  )}
-                </button>
-              ))}
+              {versions.map(v => {
+                const label = v.display_name || getVersionDisplayLabel(v);
+                if (confirmDeleteVersionId === v.id) {
+                  const threadCount = v.comment_thread_count ?? 0;
+                  const deleting = deletingVersionId === v.id;
+                  return (
+                    <div key={v.id} className={styles.versionDeleteConfirm} role="group" aria-label={`Delete ${label}`}>
+                      <p className={styles.versionDeleteQuestion}>
+                        Are you sure you want to delete {label === `v${v.version_number}` ? label : `v${v.version_number} “${label}”`}?
+                      </p>
+                      <p className={styles.versionDeleteDetail}>
+                        {threadCount > 0
+                          ? `Its ${threadCount} comment ${threadCount === 1 ? 'thread' : 'threads'} will be deleted too. `
+                          : ''}
+                        This can’t be undone.
+                      </p>
+                      <div className={styles.versionDeleteActions}>
+                        <button
+                          type="button"
+                          className={styles.versionDeleteCancel}
+                          onClick={() => setConfirmDeleteVersionId(null)}
+                          disabled={deleting}
+                          autoFocus
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.versionDeleteConfirmBtn}
+                          onClick={() => void deleteVersion(v)}
+                          disabled={deleting}
+                        >
+                          {deleting ? 'Deleting…' : 'Delete'}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                }
+                return (
+                  <div key={v.id} className={styles.versionModalRow}>
+                    <button
+                      type="button"
+                      className={`${styles.versionModalItem} ${v.id === versionId ? styles.versionModalItemActive : ''}`}
+                      onClick={() => {
+                        if (v.id === versionId) {
+                          closeVersionPickerDialog();
+                          return;
+                        }
+                        closeVersionPickerDialog();
+                        navigateFromReview(`/songs/${songId}/versions/${v.id}`);
+                      }}
+                      aria-current={v.id === versionId ? 'true' : undefined}
+                      disabled={Boolean(deletingVersionId)}
+                    >
+                      <span className={styles.versionModalLabel}>{label}</span>
+                      <span className={styles.versionModalMeta}>
+                        {v.created_by} · v{v.version_number}
+                      </span>
+                      {v.id === versionId && (
+                        <span className={styles.versionModalTick}>✓</span>
+                      )}
+                    </button>
+                    {versionEditMode && (
+                      <button
+                        type="button"
+                        className={styles.versionModalDelete}
+                        onClick={() => {
+                          setVersionDeleteError(null);
+                          setConfirmDeleteVersionId(v.id);
+                        }}
+                        aria-label={`Delete ${label}`}
+                        disabled={Boolean(deletingVersionId)}
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
