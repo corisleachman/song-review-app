@@ -1410,7 +1410,10 @@ for (const route of ['checkout', 'portal']) {
     assert.equal(response.status, 200); assert.deepEqual(calls[0], ['customer', 'own-customer']);
     const payload = calls[1][1]; assert.equal(payload.customer, 'own-customer');
     if (route === 'checkout') { assert.equal(payload.client_reference_id, 'workspace-a'); assert.equal(payload.metadata.owner_user_id, 'user-owner'); assert.deepEqual(payload.line_items, [{ price: 'pro-year', quantity: 1 }]); }
-    assert.deepEqual(h.queries[0].filters, [['id', 'workspace-a']]); assert.deepEqual(h.writes, []);
+    assert.deepEqual(h.queries[0].filters, [['id', 'workspace-a']]);
+    // The only write allowed is the B04 funnel event, and it must name the caller's own workspace.
+    assert.deepEqual(h.writes.filter(write => write.table !== 'plan_events'), []);
+    for (const write of h.writes) { assert.equal(write.value.account_id, 'workspace-a'); assert.equal(write.value.event, 'checkout_started'); }
   });
 }
 
@@ -1847,4 +1850,34 @@ test('foreign workspace owner cannot change another song visibility', async () =
   const h = routeHarness('app/api/songs/[songId]/visibility/route.ts', { identity: session('owner'), tables: { songs: [foreignSong] } });
   const response = await h.handler.PATCH(jsonRequest({ is_public: true }, 'PATCH'), params({ songId: foreignSong.id }));
   assert.equal(response.status, 403); assert.deepEqual(h.writes, []);
+});
+
+test('plan events: client prompt events are stored against the caller\'s own workspace only', async () => {
+  const h = routeHarness('app/api/plan-events/route.ts', { identity: session('member') });
+  const response = await h.handler.POST(jsonRequest({ event: 'upgrade_prompt_shown', context: 'storage', workspaceId: 'workspace-b', userId: 'someone-else' }));
+  assert.equal(response.status, 200);
+  assert.equal(h.writes.length, 1);
+  assert.equal(h.writes[0].table, 'plan_events');
+  assert.deepEqual(h.writes[0].value, {
+    event: 'upgrade_prompt_shown', context: 'storage', account_id: 'workspace-a', user_id: 'user-member',
+    viewer_role: 'member', plan: 'free', target_plan: null,
+  });
+});
+
+for (const body of [
+  { event: 'plan_limit_hit', context: 'storage' },
+  { event: 'checkout_completed', context: 'checkout' },
+  { event: 'upgrade_prompt_shown', context: 'PRIVATE-FREE-TEXT' },
+]) {
+  test(`plan events: rejects server-only or unknown event ${body.event}/${body.context}`, async () => {
+    const h = routeHarness('app/api/plan-events/route.ts', { identity: session('owner') });
+    const response = await h.handler.POST(jsonRequest(body));
+    assert.equal(response.status, 400); assert.deepEqual(h.writes, []);
+  });
+}
+
+test('plan events: signed-out callers cannot write events', async () => {
+  const h = routeHarness('app/api/plan-events/route.ts', { identity: null });
+  const response = await h.handler.POST(jsonRequest({ event: 'upgrade_prompt_selected', context: 'storage' }));
+  assert.equal(response.status, 401); assert.deepEqual(h.writes, []);
 });

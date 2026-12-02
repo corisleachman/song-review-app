@@ -15,6 +15,7 @@ import { clearDashboardScopes, liveArtworkUrl, readDashboardScope, writeDashboar
 import AppShell from '@/components/AppShell';
 import UpgradeModal from '@/components/UpgradeModal';
 import UpgradeSuccessModal from '@/components/UpgradeSuccessModal';
+import StorageUsageNotice from '@/components/StorageUsageNotice';
 import styles from './dashboard.module.css';
 
 const supabase = createClient();
@@ -1894,6 +1895,8 @@ function DashboardContent() {
           {billingError}
         </div>
       )}
+
+      <StorageUsageNotice workspaceId={workspaceId} isOwner={membershipRole === 'owner'} />
 
       {/* Mobile tabs */}
       <div className={styles.mobileTabs}>
