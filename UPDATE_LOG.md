@@ -10371,3 +10371,15 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
   - Files changed: `LAUNCH_API_ACCESS_MATRIX.md`, `LAUNCH_CHECKLIST.md`, `UPDATE_LOG.md`
   - Notes: No app code or database schema changed. Owner billing success paths were not called. The deployed Preview itself was not hit.
 
+
+- 2 December 2026: Delete song versions from Choose version (B53, PR #201).
+  - What we were trying to achieve: let a band remove a mistaken or superseded upload, so the version history only holds the versions they want.
+  - What changed:
+    - The Choose version dialog has a pencil button for the workspace owner (when a song has 2 or more versions). It switches to edit mode and shows ✕ on each version.
+    - ✕ turns that row into an "Are you sure?" confirm that names the version and says how many comment threads go with it. Owner chose this over a hold-to-delete ring.
+    - New owner-only `DELETE /api/versions/[versionId]` calls a new `delete_version_and_release_storage` database function. It refuses the song's last version, credits the audio bytes back to the workspace, deletes the version (its comment threads go with it) and returns the newest remaining version. The route then removes the audio file from Storage.
+    - Deleting the open version, or opening an old link to a deleted one, moves to the newest version with a "Version deleted" note.
+    - Version numbers are never reused mid-list; the next upload takes the highest number plus one, so deleting v7 and uploading again gives a new v7. The legacy upload fallback now does the same instead of count + 1.
+    - Logged B54 (band delete permissions) as a think-it-through-later idea. Only owners can delete songs and versions for now.
+  - Files changed: `supabase/migrations/20261202090000_delete_version_and_release_storage.sql`, `app/api/versions/[versionId]/route.ts`, `app/api/versions/create/route.ts`, `app/api/songs/[songId]/route.ts`, `lib/storageCleanup.ts`, `lib/versionPageReads.ts`, `app/songs/[id]/versions/[versionId]/page.tsx`, `app/songs/[id]/versions/[versionId]/version.module.css`, `tests/api-access-boundaries.test.mjs`, `tests/critical-contracts.test.mjs`, `PERMISSIONS_MODEL.md`, `PRODUCT_BACKLOG.md`, `LAUNCH_CHECKLIST.md`, `public-mvp-roadmap.md`, `UPDATE_LOG.md`
+  - Notes: 699 unit tests and `tsc` pass. Database function installed on staging by the owner on 2 Dec (service-role only, checked). The owner deleted a version on the Preview and confirmed "That worked" on 2 Dec. Production database function must be installed before release.
