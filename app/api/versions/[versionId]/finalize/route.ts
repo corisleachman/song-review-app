@@ -17,6 +17,7 @@ import {
   normalizeAudioFileName,
 } from '@/lib/audioUploadPolicy.mjs';
 import { supabaseServer } from '@/lib/supabaseServer';
+import { logPlanEvent } from '@/lib/planEvents';
 import { scheduleVersionUploadNotification } from '@/lib/versionUploadNotifications';
 
 export const dynamic = 'force-dynamic';
@@ -197,6 +198,14 @@ export async function POST(req: NextRequest, props: { params: Promise<{ versionI
 
     if (accountResult.data && isStorageLimitReached(plan, usedBytesBeforePendingUpload, actualSize)) {
       await removePendingUpload(params.versionId, filePath);
+      await logPlanEvent({
+        event: 'plan_limit_hit',
+        context: 'storage',
+        workspaceId: song.account_id,
+        userId: resolved.identity.userId,
+        viewerRole: resolved.identity.membershipRole,
+        plan,
+      });
       return NextResponse.json(createPlanLimitPayload('storage', plan), { status: 400 });
     }
 
@@ -211,6 +220,14 @@ export async function POST(req: NextRequest, props: { params: Promise<{ versionI
     if (finalizeResult.error) {
       if (isStorageLimitError(finalizeResult.error)) {
         await removePendingUpload(params.versionId, filePath);
+        await logPlanEvent({
+          event: 'plan_limit_hit',
+          context: 'storage',
+          workspaceId: song.account_id,
+          userId: resolved.identity.userId,
+          viewerRole: resolved.identity.membershipRole,
+          plan,
+        });
         return NextResponse.json(createPlanLimitPayload('storage', plan), { status: 400 });
       }
 

@@ -212,15 +212,17 @@ export async function POST(req: NextRequest) {
       const activeCollaboratorSlots = currentCollaboratorCount + pendingInviteCount;
 
       if (activeCollaboratorSlots >= collaboratorLimit) {
-        logPlanEvent({
+        await logPlanEvent({
           event: 'plan_limit_hit',
-          type: 'collaborators',
+          context: 'collaborators',
           workspaceId: resolved.identity.workspaceId,
           userId: resolved.identity.userId,
+          viewerRole: resolved.identity.membershipRole,
+          plan,
         });
 
         return NextResponse.json(
-          createPlanLimitPayload('collaborators'),
+          createPlanLimitPayload('collaborators', plan),
           { status: 400 }
         );
       }

@@ -10,6 +10,7 @@ import {
 } from '@/lib/plans';
 import { AIFF_UPLOAD_UNAVAILABLE_MESSAGE, validateAudioUploadMetadata } from '@/lib/audioUploadPolicy.mjs';
 import { supabaseServer } from '@/lib/supabaseServer';
+import { logPlanEvent } from '@/lib/planEvents';
 
 function isMissingUploadIntegrityRpc(error: unknown, functionName: string) {
   if (!error || typeof error !== 'object') return false;
@@ -129,6 +130,14 @@ export async function POST(req: NextRequest) {
       const usedBytes   = accountResult.data.storage_bytes_used ?? 0;
 
       if (isStorageLimitReached(plan, usedBytes, incomingBytes)) {
+        await logPlanEvent({
+          event: 'plan_limit_hit',
+          context: 'storage',
+          workspaceId: resolved.identity.workspaceId,
+          userId: resolved.identity.userId,
+          viewerRole: resolved.identity.membershipRole,
+          plan,
+        });
         return NextResponse.json(createPlanLimitPayload('storage', plan), { status: 400 });
       }
     }

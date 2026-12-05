@@ -4,6 +4,8 @@ import { useCallback, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AIFF_UPLOAD_UNAVAILABLE_MESSAGE, AUDIO_UPLOAD_ACCEPT, validateAudioUploadMetadata } from '@/lib/audioUploadPolicy.mjs';
 import { uploadAudioToSignedUrl } from '@/lib/signedAudioUpload.mjs';
+import { useSettingsActions } from '@/lib/settingsContext';
+import { PlanLimitError, getPlanLimitType, isPlanLimitError } from '@/lib/planEventsClient';
 import styles from './upload.module.css';
 
 type Status = 'uploading' | 'done' | 'error';
@@ -76,6 +78,9 @@ async function finalizeVersion(versionId: string) {
     const payload = await res.json().catch(() => null);
     if (res.ok) return;
 
+    const limitType = getPlanLimitType(payload);
+    if (limitType) throw new PlanLimitError(limitType);
+
     const responseError = new Error(payload?.error || 'Could not finish the upload.');
     if (res.status < 500 && res.status !== 409) throw responseError;
     lastError = responseError;
@@ -86,6 +91,7 @@ async function finalizeVersion(versionId: string) {
 
 export default function UploadPage() {
   const router = useRouter();
+  const { setUpgradeModalType } = useSettingsActions();
   const [items, setItems] = useState<Item[]>([]);
   const [step, setStep] = useState<'upload' | 'artwork'>('upload');
   const [dragging, setDragging] = useState(false);
@@ -122,7 +128,12 @@ export default function UploadPage() {
           fileType: item.file.type,
         }),
       });
-      if (!v.ok) { const e = await v.json().catch(() => ({})); throw new Error(e.error || 'Could not start upload'); }
+      if (!v.ok) {
+        const e = await v.json().catch(() => ({}));
+        const limitType = getPlanLimitType(e);
+        if (limitType) throw new PlanLimitError(limitType);
+        throw new Error(e.error || 'Could not start upload');
+      }
       const { versionId, uploadUrl, uploadContentType } = await v.json();
       createdVersionId = versionId;
       update(item.id, { versionId });
@@ -142,9 +153,10 @@ export default function UploadPage() {
       if (createdVersionId) {
         await fetch(`/api/versions/${createdVersionId}/finalize`, { method: 'DELETE' }).catch(() => null);
       }
+      if (isPlanLimitError(err)) setUpgradeModalType(err.limitType);
       update(item.id, { status: 'error', error: err instanceof Error ? err.message : 'Upload failed' });
     }
-  }, []);
+  }, [setUpgradeModalType]);
 
   const addFiles = useCallback((files: FileList | File[]) => {
     const all = Array.from(files);
