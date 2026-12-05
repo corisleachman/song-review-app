@@ -597,7 +597,7 @@
   background: transparent;
   border: 1px solid rgba(255,255,255,0.2);
   color: rgba(255,255,255,0.8);
-  padding: 6px 14px;
+  padding: 6px 9px;
   border-radius: 0;
   cursor: pointer;
   font-size: 0.82rem;
@@ -1875,6 +1875,7 @@
     flex: 1 1 170px;
   }
   .changeVersionBtn { min-height: 40px; flex: 1 1 140px; }
+  .downloadBtn { flex: 0 0 auto; min-width: 44px; }
   .heroControls { flex-wrap: wrap; gap: 12px; }
   .versionSelect {
     background: rgba(192,57,43,0.15) !important;
