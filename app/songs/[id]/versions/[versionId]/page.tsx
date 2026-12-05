@@ -2978,6 +2978,17 @@ function VersionPageInner() {
           </div>
 
           <div className={styles.heroActionRow}>
+            {version?.file_path && (
+              <a
+                className={`${styles.changeVersionBtn} ${styles.downloadBtn}`}
+                href={`/api/media/audio/${encodeURIComponent(versionId)}?download=1`}
+                download
+                title="Download the audio file for this version"
+                aria-label="Download the audio file for this version"
+              >
+                ↓
+              </a>
+            )}
             {versions.length > 1 && (
               <button className={styles.changeVersionBtn} onClick={() => setShowVersionModal(true)}>
                 Change Version

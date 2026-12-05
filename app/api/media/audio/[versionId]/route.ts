@@ -11,7 +11,8 @@ const denied = () => NextResponse.json({ error: 'Not found' }, { status: 404, he
 
 type MediaVersion = {
   id: string; song_id: string; file_path: string | null; upload_finalized_at: string | null;
-  song: { id: string; account_id: string | null; is_public: boolean };
+  version_number: number | null; label: string | null;
+  song: { id: string; account_id: string | null; is_public: boolean; title: string | null };
 };
 type PlaylistEntry = {
   song_id: string;
@@ -24,7 +25,10 @@ export async function GET(req: NextRequest, props: { params: Promise<{ versionId
     const { versionId } = await props.params;
     const songContext = req.nextUrl.searchParams.get('song');
     const playlistContext = req.nextUrl.searchParams.get('playlist');
+    // ?download=1 asks Storage to send the file as an attachment. Signed-in workspace members only.
+    const wantsDownload = req.nextUrl.searchParams.get('download') === '1';
     if (!versionId || (songContext !== null && playlistContext !== null)) return denied();
+    if (wantsDownload && (songContext !== null || playlistContext !== null)) return denied();
 
     // Public contexts must pass their own checks, even if the visitor is signed in.
     const identity = songContext === null && playlistContext === null
@@ -35,7 +39,7 @@ export async function GET(req: NextRequest, props: { params: Promise<{ versionId
 
     const { data: version, error: versionError } = await timing.measure('version_song', async () => await supabaseServer
       .from('song_versions')
-      .select('id, song_id, file_path, upload_finalized_at, song:songs!inner(id, account_id, is_public)')
+      .select('id, song_id, file_path, upload_finalized_at, version_number, label, song:songs!inner(id, account_id, is_public, title)')
       .eq('id', versionId).returns<MediaVersion[]>().maybeSingle());
     if (versionError) throw versionError;
     if (!version || !version.upload_finalized_at || !version.song) return denied();
@@ -71,7 +75,8 @@ export async function GET(req: NextRequest, props: { params: Promise<{ versionId
     const path = audioStoragePath(version.file_path);
     if (!path || !path.startsWith(`songs/${song.id}/`)) return denied();
     const { data, error } = await timing.measure('sign', () => supabaseServer.storage.from('song-files')
-      .createSignedUrl(path, MEDIA_URL_TTL_SECONDS));
+      .createSignedUrl(path, MEDIA_URL_TTL_SECONDS,
+        wantsDownload ? { download: downloadFileName(song.title, version, path) } : undefined));
     if (error || !data?.signedUrl) {
       // Don't log provider exceptions: they can contain paths or signed URLs.
       return NextResponse.json({ error: 'Audio is temporarily unavailable.' }, { status: 503, headers });
@@ -86,3 +91,12 @@ export async function GET(req: NextRequest, props: { params: Promise<{ versionId
 }
 
 export const HEAD = GET;
+
+function downloadFileName(title: string | null, version: Pick<MediaVersion, 'version_number' | 'label'>, path: string) {
+  const ext = path.match(/\.([a-z0-9]{1,5})$/i)?.[1]?.toLowerCase();
+  const versionPart = version.label?.trim() || (version.version_number != null ? `v${version.version_number}` : '');
+  const base = [title?.trim() || 'Song', versionPart].filter(Boolean).join(' - ')
+    // Keep the name safe for every OS and for the Content-Disposition header.
+    .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Song';
+  return ext ? `${base}.${ext}` : base;
+}
