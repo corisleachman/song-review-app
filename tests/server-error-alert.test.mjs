@@ -120,3 +120,25 @@ test('health check reports only ok or error, never details', async () => {
   assert.doesNotMatch(JSON.stringify(errors), /PRIVATE/);
   assert.equal(errors.length, 1);
 });
+
+test('Node warnings and other non-errors written to stderr do not alert', () => {
+  const { mod, scheduled, errors, fakeConsole } = alertModule();
+  mod.installServerErrorAlerts();
+  fakeConsole.error('(node:7) ExperimentalWarning: vm.USE_MAIN_CONTEXT_DEFAULT_LOADER is an experimental feature\n(Use `node --trace-warnings ...` to show where the warning was created)');
+  fakeConsole.error('(node:12) [DEP0040] DeprecationWarning: The `punycode` module is deprecated.');
+  fakeConsole.error('(node:3) MaxListenersExceededWarning: Possible EventEmitter memory leak detected.');
+  fakeConsole.error('Warning: something non-fatal');
+  assert.equal(errors.length, 4, 'warnings are still logged');
+  assert.equal(scheduled.length, 0);
+  fakeConsole.error('(node:7) UnhandledPromiseRejection: real failure');
+  fakeConsole.error('[songs GET] error:', new Error('boom'));
+  assert.equal(scheduled.length, 2, 'real errors still alert');
+});
+
+test('isNonErrorLog only matches warnings', () => {
+  const { mod } = alertModule();
+  assert.equal(mod.isNonErrorLog('(node:7) ExperimentalWarning: x'), true);
+  assert.equal(mod.isNonErrorLog('[feedback] Warning handler failed'), false);
+  assert.equal(mod.isNonErrorLog(new Error('Warning: x')), false);
+  assert.equal(mod.isNonErrorLog(undefined), false);
+});
