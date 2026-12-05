@@ -10399,3 +10399,12 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - Part of the L8 monitoring conditions; UptimeRobot (set up by the owner on 2 Dec) checks the homepage, `/api/auth/email/config` and `/api/health`.
   - Files changed: `app/api/health/route.ts`, `lib/serverErrorAlert.ts`, `instrumentation.ts`, `tests/server-error-alert.test.mjs`, `LAUNCH_API_ACCESS_MATRIX.md`, `UPDATE_LOG.md`
   - Notes: 12 new tests and the full suite (711) pass; a failed provider submission is retried by a later error after 5 minutes, `tsc` passes, CI green. Preview `/api/health` returned ok against the staging database.
+
+- 5 December 2026: Download the current version's audio from the song page (PR #211).
+  - What we were trying to achieve: let band members save the audio file of the version they are listening to, without going into Storage.
+  - What changed:
+    - A ↓ button sits left of Change Version (same style, `aria-label` "Download the audio file for this version"). It shows whenever the version has a file, including songs with only one version.
+    - Change Version and the download button now use 6px 9px padding so the three buttons line up with the artwork width on desktop. On mobile the download button stays compact.
+    - `/api/media/audio/[versionId]?download=1` signs the Storage URL with a download filename of "<Song title> - <version label or vN>.<ext>". It only works for signed-in workspace members; the public song and playlist contexts refuse it.
+  - Files changed: `app/api/media/audio/[versionId]/route.ts`, `app/songs/[id]/versions/[versionId]/page.tsx`, `app/songs/[id]/versions/[versionId]/version.module.css`, `UPDATE_LOG.md`
+  - Notes: `tsc` and the media access tests (461) pass, Codex review found nothing. The owner checked the Preview and asked to merge on 5 Dec.
