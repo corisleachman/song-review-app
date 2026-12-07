@@ -91,7 +91,12 @@
       "intent": "commercial investigation",
       "audience": "Artists, bands and producers",
       "priority": 7,
-      "status": "ready"
+      "status": "published",
+      "slug": "dropbox-alternatives-for-musicians-and-producers",
+      "generatedTitle": "Dropbox Alternatives for Musicians and Producers",
+      "excerpt": "Practical options and workflows for musicians who need more than generic cloud storage: version control, audio previews, feedback and stems handling.",
+      "publishedAt": "2026-12-07",
+      "model": "gpt-5-mini"
     },
     {
       "id": "finish-unfinished-songs",
