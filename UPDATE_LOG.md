@@ -10408,3 +10408,11 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - `/api/media/audio/[versionId]?download=1` signs the Storage URL with a download filename of "<Song title> - <version label or vN>.<ext>". It only works for signed-in workspace members; the public song and playlist contexts refuse it.
   - Files changed: `app/api/media/audio/[versionId]/route.ts`, `app/songs/[id]/versions/[versionId]/page.tsx`, `app/songs/[id]/versions/[versionId]/version.module.css`, `UPDATE_LOG.md`
   - Notes: `tsc` and the media access tests (461) pass, Codex review found nothing. The owner checked the Preview and asked to merge on 5 Dec.
+
+- 8 December 2026: Comment thread messages show oldest first (PR #213).
+  - What we were trying to achieve: keep a conversation in a comment thread readable, so a reply always sits below the comment it answers.
+  - What changed:
+    - The threads read embedded each thread's comments without an order, so Postgres could return them in any order (often storage order, which changes after a row is updated). A reply from the owner showed above the band member's earlier comment.
+    - The query now orders embedded comments by `created_at`, and the server sorts each thread's comments by `created_at` again before returning them. This covers the version page payload and `/api/versions/[versionId]/threads`.
+  - Files changed: `lib/versionPageExtras.ts`, `UPDATE_LOG.md`
+  - Notes: `tsc` passes and the Preview deployed. The owner asked to merge on 8 Dec.

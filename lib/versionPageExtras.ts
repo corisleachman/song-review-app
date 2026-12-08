@@ -51,7 +51,8 @@ export async function readThreadsForWorkspace(versionId: string, workspaceId: st
       )
     `)
     .eq('song_version_id', versionId)
-    .order('timestamp_seconds', { ascending: true });
+    .order('timestamp_seconds', { ascending: true })
+    .order('created_at', { referencedTable: 'comments', ascending: true });
 
   if (error) throw error;
 
@@ -76,9 +77,14 @@ export async function readThreadsForWorkspace(versionId: string, workspaceId: st
     }
   }
 
+  // The embedded comments come back in no guaranteed order, so a reply can
+  // land above the comment it answers. Show each thread oldest first.
+  const byCreatedAt = (a: Record<string, unknown>, b: Record<string, unknown>) =>
+    (Date.parse(String(a.created_at ?? '')) || 0) - (Date.parse(String(b.created_at ?? '')) || 0);
+
   const enriched = threads.map((t) => ({
     ...t,
-    comments: (((t.comments as Array<Record<string, unknown>> | null) ?? []).map((c) => ({
+    comments: (((t.comments as Array<Record<string, unknown>> | null) ?? []).slice().sort(byCreatedAt).map((c) => ({
       ...c,
       author_avatar_url:
         typeof c.author_user_id === 'string' ? (avatarById.get(c.author_user_id) ?? null) : null,
