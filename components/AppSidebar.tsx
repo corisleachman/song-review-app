@@ -88,6 +88,15 @@ export default function AppSidebar({
           >
             <span className={styles.icon} aria-hidden="true">≡</span>
           </Link>
+
+          <Link
+            href="/snapshot"
+            className={`${styles.navButton} ${pathname?.startsWith('/snapshot') ? styles.active : ''}`}
+            aria-label="Snapshot"
+            data-tip="Snapshot"
+          >
+            <span className={styles.icon} aria-hidden="true">▤</span>
+          </Link>
         </nav>
 
         {workspaceName && (

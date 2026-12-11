@@ -15,6 +15,7 @@ import {
   readVisualizerEnabled,
 } from '@/lib/versionPageExtras';
 import { listWorkspaceMembers } from '@/lib/workspaceMembers';
+import { readHandoffForWorkspace } from '@/lib/songHandoff';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -26,7 +27,8 @@ export const revalidate = 0;
 // /api/songs/:songId/versions).
 // The response also carries what the page used to fetch separately on load:
 // the caller's identity (as /api/auth/bootstrap returns it), comments,
-// actions, tasks, workspace members and the visualizer preference. Each of
+// actions, tasks, workspace members, the visualizer preference and the song
+// handoff (who it is with and what happens next). Each of
 // those requests checked the session again, so a page load cost about seven
 // session checks; now it costs one. Each extra is optional: settledBody never
 // throws, so a failed extra is left out and the page fetches it from its own
@@ -80,6 +82,7 @@ export async function GET(req: NextRequest, props: { params: Promise<{ songId: s
       settledBody(() => readTasksForWorkspace(songId, workspaceId), 'tasks'),
       settledBody(async () => ({ status: 200, body: { members: await listWorkspaceMembers(workspaceId) } }), 'members'),
       settledBody(async () => ({ status: 200, body: { visualizerEnabled: await readVisualizerEnabled(resolved.identity.userId) } }), 'visualizerEnabled'),
+      settledBody(() => readHandoffForWorkspace(songId, workspaceId), 'handoff'),
     ].map((read, index) => read.then(value => { extraValues[index] = value; }));
     const extrasPromise = Promise.all(extraReads);
 
@@ -102,14 +105,14 @@ export async function GET(req: NextRequest, props: { params: Promise<{ songId: s
       new Promise<void>(resolve => { graceTimer = setTimeout(resolve, EXTRAS_GRACE_MS); }),
     ]));
     clearTimeout(graceTimer);
-    const [threads, actions, tasks, members, visualizerEnabled] = extraValues;
+    const [threads, actions, tasks, members, visualizerEnabled, handoff] = extraValues;
 
     return respond({
       song: songResult.body.song,
       version: versionResult.body.version,
       versions: versionsResult.body.versions,
       identity: resolved.identity,
-      extras: { threads, actions, tasks, members, visualizerEnabled },
+      extras: { threads, actions, tasks, members, visualizerEnabled, handoff },
     }, 200);
   } catch (error) {
     console.error('Error fetching version page data:', safeErrorDetails(error));

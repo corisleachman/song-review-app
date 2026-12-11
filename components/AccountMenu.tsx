@@ -148,6 +148,15 @@ export default function AccountMenu({ label, avatarUrl = null, onSignOut }: Acco
             Playlists
           </Link>
           <Link
+            href="/snapshot"
+            className={styles.menuLink}
+            role="menuitem"
+            aria-current={pathname?.startsWith('/snapshot') ? 'page' : undefined}
+            onClick={() => setOpen(false)}
+          >
+            Snapshot
+          </Link>
+          <Link
             href="/settings"
             className={styles.menuLink}
             role="menuitem"

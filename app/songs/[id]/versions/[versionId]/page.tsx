@@ -19,6 +19,7 @@ import WorkspaceSwitcher from '@/components/WorkspaceSwitcher';
 import BetaBanner from '@/components/BetaBanner';
 import VersionCommentsPanel from './VersionCommentsPanel';
 import VersionPageSkeleton from './VersionPageSkeleton';
+import SongHandoff, { type SongHandoffValue } from '@/components/SongHandoff';
 
 interface Comment {
   id: string;
@@ -110,6 +111,7 @@ interface VersionPagePayload {
     tasks?: Task[];
     members?: WorkspaceMember[];
     visualizerEnabled?: boolean;
+    handoff?: SongHandoffValue;
   };
 }
 
@@ -585,6 +587,7 @@ function VersionPageInner() {
   const [threads, setThreads] = useState<Thread[]>([]);
   const [actions, setActions] = useState<Action[]>([]);
   const [workspaceMembers, setWorkspaceMembers] = useState<WorkspaceMember[]>([]);
+  const [handoff, setHandoff] = useState<SongHandoffValue | null>(null);
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -1579,6 +1582,7 @@ function VersionPageInner() {
       if (Array.isArray(extras.actions)) setActions(extras.actions);
       if (Array.isArray(extras.tasks)) setTasks(extras.tasks);
       if (Array.isArray(extras.members)) setWorkspaceMembers(extras.members);
+      setHandoff(extras.handoff && typeof extras.handoff === 'object' ? extras.handoff : null);
       if (typeof extras.visualizerEnabled === 'boolean') {
         setVisualizerEnabled(extras.visualizerEnabled);
       } else {
@@ -1591,6 +1595,7 @@ function VersionPageInner() {
         Array.isArray(extras.actions) ? Promise.resolve() : loadActions(),
         Array.isArray(extras.tasks) ? Promise.resolve() : loadTasks(),
         Array.isArray(extras.members) || !identityApplied ? Promise.resolve() : loadWorkspaceMembers(),
+        extras.handoff ? Promise.resolve() : loadHandoff(),
       ]);
 
       // Clear loading as soon as core data is ready — page is now visible
@@ -1680,6 +1685,21 @@ function VersionPageInner() {
       throw new Error('Could not load actions.');
     }
     setActions(payload.actions);
+  }
+
+  async function loadHandoff() {
+    // Leave the box hidden if the handoff cannot be read (for example before
+    // the database migration has run), rather than showing an error.
+    try {
+      const payload = await fetchJsonWithTimeout<{ handoff?: SongHandoffValue }>(
+        `/api/songs/${songId}/handoff`,
+        { cache: 'no-store' },
+        'song-handoff'
+      );
+      if (payload?.handoff) setHandoff(payload.handoff);
+    } catch (error) {
+      console.warn('Song handoff unavailable:', error);
+    }
   }
 
   async function loadWorkspaceMembers() {
@@ -3076,6 +3096,17 @@ function VersionPageInner() {
                 </div>
               )}
             </div>{/* /heroLeft */}
+
+            {handoff && (
+              <div className={styles.heroHandoff}>
+                <SongHandoff
+                  songId={songId}
+                  members={workspaceMembers}
+                  value={handoff}
+                  onChange={setHandoff}
+                />
+              </div>
+            )}
 
               <div className={styles.heroControls}>
                 <button
