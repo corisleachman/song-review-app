@@ -90,6 +90,7 @@ export default function SnapshotPage() {
         throw new Error(payload?.error || 'Could not load the snapshot.');
       }
       setSongs(payload.songs);
+      savedOrderRef.current = [...payload.songs].sort(comparePriority).map(song => song.id);
       setMembers(Array.isArray(payload.members) ? payload.members : []);
       setWorkspaceName(payload.workspaceName ?? '');
       setCurrentUserId(payload.currentUserId ?? null);
@@ -128,7 +129,6 @@ export default function SnapshotPage() {
     const ids = sorted.map(song => song.id);
     setOrder(ids);
     orderRef.current = ids;
-    if (sort === 'priority') savedOrderRef.current = ids;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sort, loadCount]);
 
@@ -167,7 +167,9 @@ export default function SnapshotPage() {
           const payload = await response.json().catch(() => null) as { error?: string } | null;
           throw new Error(payload?.error || 'Could not save the order. Please try again.');
         }
-        if (seq === orderSaveSeq.current) savedOrderRef.current = nextOrder;
+        // Saves run in order, so the last one that succeeded is what the
+        // server holds: that is the order to fall back to if a later one fails.
+        savedOrderRef.current = nextOrder;
       } catch (saveError) {
         if (seq !== orderSaveSeq.current) return;
         const previous = savedOrderRef.current;
