@@ -2725,3 +2725,4 @@ See `TIER_SIGNUP_AND_UPGRADE_JOURNEY.md` for the route contract, acceptance crit
   - every song shows who it is with and the one-line next step, editable by any workspace member in a couple of taps
   - `/snapshot` gives the whole band one compact list of every song's owner and next step, with filters by member
 - Queued: nothing. Possible follow-ups if the band asks: show the handoff on dashboard song cards, or notify someone when a song is passed to them
+- Follow-up 11 Dec (PR #217): the box now heads the comments column on wide screens (under the waveform on narrow ones), and Next is a three-line text box. Owner Preview pass; live 11 Dec.
