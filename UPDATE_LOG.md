@@ -10437,3 +10437,15 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - On the song page, Next is a three-line text box. Enter still saves and Escape restores the saved text. The Snapshot list keeps a one-line field.
   - Files changed: `components/SongHandoff.tsx`, `components/SongHandoff.module.css`, `app/songs/[id]/versions/[versionId]/page.tsx`, `app/songs/[id]/versions/[versionId]/version.module.css`, `app/songs/[id]/versions/[versionId]/VersionCommentsPanel.tsx`, `UPDATE_LOG.md`, `public-mvp-roadmap.md`
   - Notes: `tsc`, 711 unit tests and the version page browser tests (including the WCAG scan) pass; CI green; Codex found nothing. Owner checked the Preview and asked to roll it out on 11 Dec. No data changes.
+
+- 11 December 2026: Drag-and-drop priority order on the Snapshot page (B55 follow-up, PR #219).
+  - What we were trying to achieve: let a band turn the Snapshot into its own shared priority list by dragging songs into order. Owner request after the Snapshot went live.
+  - What changed:
+    - New "Priority" sort, now the default. Each row shows its position and a drag handle. Rows can be dragged with a mouse or a finger (the page scrolls near the top or bottom edge), or moved with the arrow keys, Home and End on a focused handle.
+    - The order is shared per workspace, so every member sees the same list, and any member can change it. It saves on drop.
+    - Dragging only works under Priority with "All" selected and no search. Otherwise the handles hide and a hint says why. Songs nobody has placed yet (such as new uploads) sit below the placed ones, newest first.
+    - Saves run one at a time. If one fails, the list goes back to the last order the server confirmed and shows an error.
+    - New `PUT /api/workspace/snapshot/order` (any member, up to 2,000 songs) calls the `set_song_priority_order` database function (service role only), which writes the whole order in one statement and only touches songs in the caller's workspace.
+    - New migration adds `songs.priority_rank`, an index on `(account_id, priority_rank)` and that function.
+  - Files changed: `supabase/migrations/20261211170000_song_priority_order.sql`, `lib/songHandoff.ts`, `app/api/workspace/snapshot/order/route.ts`, `app/snapshot/page.tsx`, `app/snapshot/snapshot.module.css`, `UPDATE_LOG.md`, `public-mvp-roadmap.md`, `PRODUCT_BACKLOG.md`, `LAUNCH_CHECKLIST.md`
+  - Notes: `tsc`, eslint and the 711 unit tests pass; mouse, keyboard and touch drags checked locally against staging; CI green; Codex finding (rollback after a mixed success and failure) fixed. Owner ran the migration on staging and Production, checked the Preview ("It worked well") and it was merged and deployed 11 Dec.
