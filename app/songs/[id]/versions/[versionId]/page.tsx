@@ -3095,15 +3095,18 @@ function VersionPageInner() {
                   <p className={styles.heroVersionNotesText}>{versionNotes}</p>
                 </div>
               )}
-              {handoff && (
+            </div>{/* /heroLeft */}
+
+            {handoff && (
+              <div className={styles.heroHandoff}>
                 <SongHandoff
                   songId={songId}
                   members={workspaceMembers}
                   value={handoff}
                   onChange={setHandoff}
                 />
-              )}
-            </div>{/* /heroLeft */}
+              </div>
+            )}
 
               <div className={styles.heroControls}>
                 <button

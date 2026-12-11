@@ -54,7 +54,7 @@
 
 .fields {
   display: grid;
-  grid-template-columns: minmax(130px, 0.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(150px, 0.38fr) minmax(0, 1fr);
   gap: 8px;
   min-width: 0;
 }

@@ -35,8 +35,8 @@
   .wrap { padding: 28px 16px 120px; }
   .title { font-size: 36px; }
   .controls { width: 100%; }
-  .search { flex: 1; width: auto; font-size: 16px; }
-  .sort { font-size: 16px; }
+  .search { flex: 1; min-width: 0; width: auto; font-size: 16px; }
+  .sort { flex-shrink: 0; max-width: 46%; font-size: 16px; }
   .row { grid-template-columns: 1fr; gap: 8px; padding: 14px 0; }
   .songCell { padding-top: 0; flex-direction: row; align-items: baseline; gap: 10px; }
 }
