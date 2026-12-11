@@ -1,0 +1,136 @@
+/* Song handoff: "With" + "Next". Hard 1px borders, zero radius (TSR v3). */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 560px;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid rgba(244, 237, 228, 0.16);
+  background: rgba(14, 10, 10, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cardTitle {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #F0E48C;
+  white-space: nowrap;
+}
+
+.cardLink {
+  font-size: 0.68rem;
+  color: rgba(244, 237, 228, 0.5);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.cardLink:hover { color: #F0E48C; }
+
+.status { margin-left: auto; text-align: right; }
+
+.status,
+.rowStatus {
+  font-size: 0.72rem;
+  color: rgba(244, 237, 228, 0.5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.statusError { color: #ED4D3B; white-space: normal; }
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.35fr) minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.withField,
+.nextField {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  border: 1px solid rgba(244, 237, 228, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.withField:focus-within,
+.nextField:focus-within { border-color: #F0E48C; }
+
+.fieldLabel {
+  display: flex;
+  align-items: center;
+  padding: 0 9px;
+  border-right: 1px solid rgba(244, 237, 228, 0.12);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(244, 237, 228, 0.5);
+  flex-shrink: 0;
+}
+
+.select,
+.input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: #F4EDE4;
+  font-family: inherit;
+  font-size: 0.85rem;
+  padding: 8px 10px;
+  outline: none;
+}
+
+.select {
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 24px;
+  background-image: linear-gradient(45deg, transparent 50%, rgba(244, 237, 228, 0.6) 50%),
+    linear-gradient(135deg, rgba(244, 237, 228, 0.6) 50%, transparent 50%);
+  background-position: calc(100% - 13px) 52%, calc(100% - 9px) 52%;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+}
+
+.select option { background: #1A1414; color: #F4EDE4; }
+
+.input::placeholder { color: rgba(244, 237, 228, 0.3); }
+
+/* Snapshot list row */
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.row .fields {
+  grid-template-columns: minmax(140px, 0.3fr) minmax(0, 1fr);
+}
+
+@media (max-width: 700px) {
+  .card { padding: 10px 12px; margin: 0 0 14px; max-width: none; }
+  .fields,
+  .row .fields { grid-template-columns: 1fr; }
+  /* 16px stops iOS zooming into the field on focus. */
+  .select,
+  .input { font-size: 16px; padding: 9px 10px; }
+}
