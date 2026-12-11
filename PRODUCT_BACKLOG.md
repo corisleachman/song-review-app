@@ -942,3 +942,14 @@ Logged 2 December 2026 at the owner's request. Idea only: not scheduled, not app
 - Open problem: only the owner could reach that setting, so it doesn't settle a dispute with the owner. Ownership transfer and what happens when the owner leaves would need thinking through alongside it.
 - Explicitly not wanted: a system where every band member must approve a delete. Too complicated for the benefit.
 - Next step: the owner thinks it through. No engineering work until then.
+
+## B55. Song handoff and workspace Snapshot
+
+Requested 11 December 2026 by the owner, from an idea by Al. Built in PR #215.
+
+- Problem: with many songs on the go, nobody can remember who a song is with or what happens next.
+- Song page: a compact "Where it's at" box with "With" (a dropdown of the workspace's current members plus "Nobody yet") and "Next" (one sentence, up to 200 characters). Quick to update: the dropdown saves on pick, the text on Enter or blur. Shows who last updated it and when.
+- Snapshot: `/snapshot` lists every song in the active workspace with both fields, editable inline, with member filters, search and sort. Members only. The app has no workspace slugs in URLs, so it is not `/<band>/snapshot`.
+- Permissions: any workspace member can update; it is lightweight status like song admin tasks.
+- Data: four nullable columns on `songs` (migration `20261211150000_song_handoff.sql`).
+- Possible follow-ups (not scheduled): show the handoff on dashboard song cards; email someone when a song is passed to them.
