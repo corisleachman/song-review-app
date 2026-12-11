@@ -3097,16 +3097,6 @@ function VersionPageInner() {
               )}
             </div>{/* /heroLeft */}
 
-            {handoff && (
-              <div className={styles.heroHandoff}>
-                <SongHandoff
-                  songId={songId}
-                  members={workspaceMembers}
-                  value={handoff}
-                  onChange={setHandoff}
-                />
-              </div>
-            )}
 
               <div className={styles.heroControls}>
                 <button
@@ -3318,6 +3308,19 @@ function VersionPageInner() {
                 </div>
             </div>
 
+            {/* Where it's at: here only when comments are a drawer (narrow
+                screens); on wide screens it heads the comments column. */}
+            {handoff && commentsOverlayMode && (
+              <div className={styles.heroHandoff}>
+                <SongHandoff
+                  songId={songId}
+                  members={workspaceMembers}
+                  value={handoff}
+                  onChange={setHandoff}
+                />
+              </div>
+            )}
+
           </div>{/* /heroContent */}
 
         </div>{/* /heroOverlay */}
@@ -3500,6 +3503,15 @@ function VersionPageInner() {
       </div>{/* /hero */}
 
         <VersionCommentsPanel
+          topSlot={handoff && !commentsOverlayMode ? (
+            <SongHandoff
+              variant="panel"
+              songId={songId}
+              members={workspaceMembers}
+              value={handoff}
+              onChange={setHandoff}
+            />
+          ) : null}
           panelRef={commentsSurfaceRef}
           isCompact={commentsOverlayMode}
           isOpen={commentsSurfaceOpen}

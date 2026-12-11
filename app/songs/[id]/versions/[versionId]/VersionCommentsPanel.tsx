@@ -1,6 +1,6 @@
 'use client';
 
-import { type RefObject, useEffect, useRef } from 'react';
+import { type ReactNode, type RefObject, useEffect, useRef } from 'react';
 import { formatTimestamp } from '@/lib/auth';
 import styles from './version.module.css';
 
@@ -27,6 +27,8 @@ interface CommentLinkedAction {
 }
 
 interface VersionCommentsPanelProps {
+  /** Shown above the comments header (the song's "Where it's at" box). */
+  topSlot?: ReactNode;
   panelRef: RefObject<HTMLDivElement>;
   isCompact: boolean;
   isOpen: boolean;
@@ -114,6 +116,7 @@ export default function VersionCommentsPanel({
   onCopyThreadTimestamp,
   onCopyThreadLink,
   onMarkAsAction,
+  topSlot,
 }: VersionCommentsPanelProps) {
   const newCommentRef = useRef<HTMLTextAreaElement>(null);
   const replyInputRef = useRef<HTMLInputElement>(null);
@@ -141,6 +144,7 @@ export default function VersionCommentsPanel({
       aria-labelledby="version-comments-title"
       tabIndex={-1}
     >
+      {topSlot}
       <header className={styles.commentsSurfaceHeader}>
         <div className={styles.commentsTitleGroup}>
           <span className={styles.commentsEyebrow}>REVIEW NOTES</span>

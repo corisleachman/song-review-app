@@ -24,8 +24,11 @@ interface SongHandoffProps {
   members: HandoffMember[];
   value: SongHandoffValue;
   onChange: (next: SongHandoffValue) => void;
-  /** "card" is the boxed version on the song page; "row" sits in the snapshot list. */
-  variant?: 'card' | 'row';
+  /**
+   * "card" is the boxed version under the player (narrow screens), "panel"
+   * heads the comments column (wide screens), "row" sits in the snapshot list.
+   */
+  variant?: 'card' | 'panel' | 'row';
   songTitle?: string;
 }
 
@@ -129,8 +132,8 @@ export default function SongHandoff({ songId, members, value, onChange, variant 
         : null;
 
   return (
-    <div className={variant === 'card' ? styles.card : styles.row}>
-      {variant === 'card' && (
+    <div className={variant === 'card' ? styles.card : variant === 'panel' ? styles.panel : styles.row}>
+      {variant !== 'row' && (
         <div className={styles.cardHeader}>
           <span className={styles.cardTitle}>Where it&apos;s at</span>
           <Link href="/snapshot" className={styles.cardLink}>All songs</Link>
