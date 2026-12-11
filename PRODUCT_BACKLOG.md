@@ -952,4 +952,5 @@ Requested 11 December 2026 by the owner, from an idea by Al. Built in PR #215.
 - Snapshot: `/snapshot` lists every song in the active workspace with both fields, editable inline, with member filters, search and sort. Members only. The app has no workspace slugs in URLs, so it is not `/<band>/snapshot`.
 - Permissions: any workspace member can update; it is lightweight status like song admin tasks.
 - Data: four nullable columns on `songs` (migration `20261211150000_song_handoff.sql`).
+- Priority order (PR #219): drag songs on `/snapshot` into a shared per-workspace priority list, the default "Priority" sort. Any member can reorder; `songs.priority_rank` (migration `20261211170000_song_priority_order.sql`).
 - Possible follow-ups (not scheduled): show the handoff on dashboard song cards; email someone when a song is passed to them.

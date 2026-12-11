@@ -2726,3 +2726,4 @@ See `TIER_SIGNUP_AND_UPGRADE_JOURNEY.md` for the route contract, acceptance crit
   - `/snapshot` gives the whole band one compact list of every song's owner and next step, with filters by member
 - Queued: nothing. Possible follow-ups if the band asks: show the handoff on dashboard song cards, or notify someone when a song is passed to them
 - Follow-up 11 Dec (PR #217): the box now heads the comments column on wide screens (under the waveform on narrow ones), and Next is a three-line text box. Owner Preview pass; live 11 Dec.
+- Follow-up 11 Dec (PR #219): drag-and-drop shared priority order on `/snapshot` (new default "Priority" sort; mouse, touch and keyboard; any member). Migration `20261211170000_song_priority_order.sql` run on staging and Production. Owner Preview pass; live 11 Dec.
