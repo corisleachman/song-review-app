@@ -30,6 +30,16 @@ export function alertArea(label: unknown): string {
   return cleaned || 'Unlabelled server error';
 }
 
+// Node prints its own warnings (ExperimentalWarning, DeprecationWarning, ...)
+// through console.error, e.g. "(node:7) ExperimentalWarning: ...". Those, and
+// other lines that start with "Warning:", are not errors and must not alert.
+const NODE_WARNING = /^\(node:\d+\)\s+(?:\[[A-Z0-9_]+\]\s+)?[A-Za-z]*Warning\b/;
+export function isNonErrorLog(label: unknown): boolean {
+  if (typeof label !== 'string') return false;
+  const text = label.trimStart();
+  return NODE_WARNING.test(text) || /^Warning:/.test(text);
+}
+
 export function alertsEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   if (env.VERCEL_ENV !== 'production') return false;
   if (env.EMAIL_NOTIFICATIONS_ENABLED === 'false') return false;
@@ -108,7 +118,7 @@ export function installServerErrorAlerts() {
   let inside = false;
   console.error = (...args: unknown[]) => {
     original(...args);
-    if (inside) return;
+    if (inside || isNonErrorLog(args[0])) return;
     inside = true;
     try {
       schedule(args[0]);
