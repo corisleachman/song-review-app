@@ -18,6 +18,8 @@ export interface SnapshotSong extends SongHandoff {
   title: string;
   status: string | null;
   createdAt: string | null;
+  /** Shared workspace priority (1 = top); null until the list is first ordered. */
+  priorityRank: number | null;
 }
 
 type ReadResult<T> = { status: number; body: T | { error: string } };
@@ -138,20 +140,56 @@ export async function updateHandoffForWorkspace(
 export async function listSnapshotSongs(workspaceId: string): Promise<SnapshotSong[]> {
   const { data, error } = await supabaseServer
     .from('songs')
-    .select(`id, title, status, created_at, ${HANDOFF_COLUMNS}`)
+    .select(`id, title, status, created_at, priority_rank, ${HANDOFF_COLUMNS}`)
     .eq('account_id', workspaceId)
+    .order('priority_rank', { ascending: true, nullsFirst: false })
     .order('created_at', { ascending: false });
 
   if (error) throw error;
 
   return (data ?? []).map(row => {
-    const song = row as HandoffRow & { id: string; title: string | null; status: string | null; created_at: string | null };
+    const song = row as HandoffRow & {
+      id: string;
+      title: string | null;
+      status: string | null;
+      created_at: string | null;
+      priority_rank: number | null;
+    };
     return {
       id: song.id,
       title: song.title?.trim() || 'Untitled song',
       status: song.status ?? null,
       createdAt: song.created_at ?? null,
+      priorityRank: typeof song.priority_rank === 'number' ? song.priority_rank : null,
       ...toHandoff(song),
     };
   });
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const PRIORITY_ORDER_MAX_SONGS = 2000;
+
+// Save the workspace's shared song priority order (any member may do this).
+export async function setSongPriorityOrderForWorkspace(
+  workspaceId: string,
+  songIds: unknown
+): Promise<ReadResult<{ success: true }>> {
+  if (
+    !Array.isArray(songIds)
+    || songIds.length === 0
+    || songIds.length > PRIORITY_ORDER_MAX_SONGS
+    || !songIds.every(id => typeof id === 'string' && UUID_PATTERN.test(id))
+    || new Set(songIds).size !== songIds.length
+  ) {
+    return { status: 400, body: { error: 'Invalid song order.' } };
+  }
+
+  const { error } = await supabaseServer.rpc('set_song_priority_order', {
+    p_account_id: workspaceId,
+    p_song_ids: songIds,
+  });
+
+  if (error) throw error;
+
+  return { status: 200, body: { success: true } };
 }
