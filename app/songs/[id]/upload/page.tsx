@@ -6,6 +6,8 @@ import { getIdentity } from '@/lib/auth';
 import { AIFF_UPLOAD_UNAVAILABLE_MESSAGE, AUDIO_UPLOAD_ACCEPT, validateAudioUploadMetadata } from '@/lib/audioUploadPolicy.mjs';
 import { uploadAudioToSignedUrl } from '@/lib/signedAudioUpload.mjs';
 import { createClient } from '@/lib/supabase';
+import UpgradeModal from '@/components/UpgradeModal';
+import { PlanLimitError, getPlanLimitType, isPlanLimitError } from '@/lib/planEventsClient';
 import styles from '../song.module.css';
 
 const supabase = createClient();
@@ -53,6 +55,9 @@ async function finalizeUploadedVersion(versionId: string) {
 
     const payload = await response.json().catch(() => null);
     if (response.ok) return;
+
+    const limitType = getPlanLimitType(payload);
+    if (limitType) throw new PlanLimitError(limitType);
 
     const responseError = new Error(getUploadErrorMessage(payload?.error, 'Could not finish the upload.'));
     if (response.status < 500 && response.status !== 409) {
@@ -106,6 +111,7 @@ export default function UploadVersionPage() {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
+  const [showStorageLimit, setShowStorageLimit] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -182,6 +188,8 @@ export default function UploadVersionPage() {
       });
       if (!res.ok) {
         const e = await res.json().catch(() => ({}));
+        const limitType = getPlanLimitType(e);
+        if (limitType) throw new PlanLimitError(limitType);
         throw new Error(getUploadErrorMessage(e.error, `HTTP ${res.status}`));
       }
       const { versionId, uploadUrl, uploadContentType } = await res.json();
@@ -204,6 +212,7 @@ export default function UploadVersionPage() {
       if (createdVersionId) {
         await fetch(`/api/versions/${createdVersionId}/finalize`, { method: 'DELETE' }).catch(() => null);
       }
+      if (isPlanLimitError(e)) setShowStorageLimit(true);
       setError(e.message || 'Upload failed. Please try again.');
       setUploading(false);
     }
@@ -328,6 +337,11 @@ export default function UploadVersionPage() {
           </button>
         </div>
       </div>
+      <UpgradeModal
+        isOpen={showStorageLimit}
+        type="storage"
+        onClose={() => setShowStorageLimit(false)}
+      />
     </div>
   );
 }

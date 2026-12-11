@@ -5,6 +5,7 @@ import { resolveCanonicalIdentity } from '@/lib/canonicalIdentity';
 import { normalizeAccountPlan, isPlanAtLeast } from '@/lib/plans';
 import { getPendingReferralForAccount } from '@/lib/referrals';
 import { supabaseServer } from '@/lib/supabaseServer';
+import { logPlanEvent } from '@/lib/planEvents';
 import { getStripe, getStripePriceId } from '@/lib/stripe';
 
 export const dynamic = 'force-dynamic';
@@ -163,6 +164,16 @@ export async function POST(request: Request) {
     if (!session.url) {
       throw new Error('Stripe did not return a checkout URL.');
     }
+
+    await logPlanEvent({
+      event: 'checkout_started',
+      context: 'checkout',
+      workspaceId: resolved.identity.workspaceId,
+      userId: resolved.identity.userId,
+      viewerRole: resolved.identity.membershipRole,
+      plan: normalizeAccountPlan(account?.plan),
+      targetPlan,
+    });
 
     return NextResponse.json({ url: session.url }, { status: 200 });
   } catch (error) {

@@ -17,6 +17,8 @@ import { getVersionDisplayLabel } from '@/lib/versionDisplay';
 import styles from './version.module.css';
 import WorkspaceSwitcher from '@/components/WorkspaceSwitcher';
 import BetaBanner from '@/components/BetaBanner';
+import UpgradeModal from '@/components/UpgradeModal';
+import { PlanLimitError, getPlanLimitType, isPlanLimitError } from '@/lib/planEventsClient';
 import VersionCommentsPanel from './VersionCommentsPanel';
 import VersionPageSkeleton from './VersionPageSkeleton';
 import SongHandoff, { type SongHandoffValue } from '@/components/SongHandoff';
@@ -392,6 +394,9 @@ async function finalizeUploadedVersion(versionIdToFinalize: string) {
     const payload = await response.json().catch(() => null);
     if (response.ok) return;
 
+    const limitType = getPlanLimitType(payload);
+    if (limitType) throw new PlanLimitError(limitType);
+
     const responseError = new Error(getUploadErrorMessage(payload?.error));
     if (response.status < 500 && response.status !== 409) {
       throw responseError;
@@ -634,6 +639,7 @@ function VersionPageInner() {
   const [threadLinkCopied, setThreadLinkCopied] = useState(false);
   const [timestampCopied, setTimestampCopied] = useState(false);
   const [showUploadVersionModal, setShowUploadVersionModal] = useState(false);
+  const [showStorageLimit, setShowStorageLimit] = useState(false);
   const [pendingVersionFile, setPendingVersionFile] = useState<File | null>(null);
   const [newVersionLabel, setNewVersionLabel] = useState('');
   const [newVersionNotes, setNewVersionNotes] = useState('');
@@ -2797,6 +2803,8 @@ function VersionPageInner() {
       const data = await res.json();
 
       if (!res.ok || !data.uploadUrl || !data.versionId || !data.uploadContentType) {
+        const limitType = getPlanLimitType(data);
+        if (limitType) throw new PlanLimitError(limitType);
         throw new Error(getUploadErrorMessage(data.error));
       }
       createdVersionId = data.versionId;
@@ -2820,6 +2828,10 @@ function VersionPageInner() {
     } catch (error) {
       if (createdVersionId) {
         await fetch(`/api/versions/${createdVersionId}/finalize`, { method: 'DELETE' }).catch(() => null);
+      }
+      if (isPlanLimitError(error)) {
+        setShowUploadVersionModal(false);
+        setShowStorageLimit(true);
       }
       setVersionUploadError(error instanceof Error ? error.message : 'Upload failed. Please try again.');
     } finally {
@@ -4135,6 +4147,11 @@ function VersionPageInner() {
         </div>
       </nav>
 
+      <UpgradeModal
+        isOpen={showStorageLimit}
+        type="storage"
+        onClose={() => setShowStorageLimit(false)}
+      />
     </div>
   );
 }

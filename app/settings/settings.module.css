@@ -488,6 +488,23 @@
   margin: 0;
 }
 
+.limitHint,
+.limitHintFull {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.limitHintFull {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.limitHintFull a {
+  color: #fff;
+  text-decoration: underline;
+}
+
 /* ── Member list ─────────────────────────────────────────────── */
 .memberList {
   display: flex;

@@ -162,3 +162,25 @@ export function isMissingPlanColumnError(error: unknown): boolean {
       message.includes('schema cache'))
   );
 }
+
+// ---------------------------------------------------------------------------
+// Upgrade path — the next plan up and what it adds, in plain language
+// ---------------------------------------------------------------------------
+export function getNextPlan(plan: AccountPlan): AccountPlan | null {
+  if (plan === 'free') return 'pro';
+  if (plan === 'pro')  return 'studio';
+  return null;
+}
+
+export function getNextPlanBenefit(plan: AccountPlan): string | null {
+  if (plan === 'free') return 'Pro gives you 10 GB of storage and unlimited collaborators.';
+  if (plan === 'pro')  return 'Studio gives you 50 GB of storage.';
+  return null;
+}
+
+// Share of storage used, 0–100+, for warnings and progress bars.
+export function getStoragePercent(plan: AccountPlan, usedBytes: number): number {
+  const limit = getStorageLimit(plan);
+  if (limit <= 0) return 0;
+  return Math.round((usedBytes / limit) * 100);
+}
