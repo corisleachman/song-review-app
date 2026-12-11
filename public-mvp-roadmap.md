@@ -2716,3 +2716,12 @@ See `TIER_SIGNUP_AND_UPGRADE_JOURNEY.md` for the route contract, acceptance crit
   - the app owner is emailed once for every new account and can find it in `/admin/signups`
   - the app owner can give a Free beta workspace six months of Pro in one click; it ends automatically and never overrides a paid plan
 - Remaining: confirm the first real signup alert after release
+
+## 2026-12-11 — B55 song handoff and workspace Snapshot (PR #215)
+
+- Slice / change name: B55 "Where it's at" box on each song (With / Next) and the `/snapshot` page
+- Status: Later, not a launch blocker. User Preview pass on 11 Dec; migration live on staging and Production; merged and deployed 11 Dec.
+- Outcome:
+  - every song shows who it is with and the one-line next step, editable by any workspace member in a couple of taps
+  - `/snapshot` gives the whole band one compact list of every song's owner and next step, with filters by member
+- Queued: nothing. Possible follow-ups if the band asks: show the handoff on dashboard song cards, or notify someone when a song is passed to them
