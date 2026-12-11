@@ -130,9 +130,9 @@
   grid-template-rows: auto auto auto auto;
   grid-template-areas:
     "left art"
-    "handoff art"
     "controls art"
-    "wave art";
+    "wave art"
+    "handoff art";
   gap: 0 28px;
   padding: 8px 28px 0 28px;
   position: relative;
@@ -234,6 +234,7 @@
 .heroHandoff {
   grid-area: handoff;
   min-width: 0;
+  margin-top: 14px;
 }
 .heroControls {
   grid-area: controls;
@@ -1767,9 +1768,9 @@
     grid-template-rows: auto auto auto auto !important;
     grid-template-areas:
       "left art"
-      "handoff handoff"
       "controls controls"
-      "wave wave" !important;
+      "wave wave"
+      "handoff handoff" !important;
     gap: 0 14px !important;
     padding: 0 16px 0 !important;
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { formatDistanceToNowStrict } from 'date-fns';
 import styles from './SongHandoff.module.css';
@@ -24,8 +24,11 @@ interface SongHandoffProps {
   members: HandoffMember[];
   value: SongHandoffValue;
   onChange: (next: SongHandoffValue) => void;
-  /** "card" is the boxed version on the song page; "row" sits in the snapshot list. */
-  variant?: 'card' | 'row';
+  /**
+   * "card" is the boxed version under the player (narrow screens), "panel"
+   * heads the comments column (wide screens), "row" sits in the snapshot list.
+   */
+  variant?: 'card' | 'panel' | 'row';
   songTitle?: string;
 }
 
@@ -118,6 +121,30 @@ export default function SongHandoff({ songId, members, value, onChange, variant 
     ? value.withUserId
     : value.withUserId ? '__former__' : '';
   const updateLine = describeHandoffUpdate(members, value);
+
+  const nextFieldProps = {
+    value: draft,
+    maxLength: HANDOFF_NEXT_STEP_MAX,
+    placeholder: 'What happens next, in one sentence',
+    'aria-label': `What happens next${songTitle ? ` for ${songTitle}` : ''}`,
+    enterKeyHint: 'done' as const,
+    onFocus: () => { focused.current = true; },
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setDraft(event.target.value),
+    onBlur: () => { focused.current = false; commitDraft(); },
+    // Enter saves (the next step is one line); Escape puts the saved text back.
+    onKeyDown: (event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const field = event.currentTarget;
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        field.blur();
+      }
+      if (event.key === 'Escape') {
+        setDraft(value.nextStep);
+        focused.current = false;
+        requestAnimationFrame(() => field.blur());
+      }
+    },
+  };
   const labelSuffix = songTitle ? ` for ${songTitle}` : '';
 
   const statusText = saveState === 'saving'
@@ -129,8 +156,8 @@ export default function SongHandoff({ songId, members, value, onChange, variant 
         : null;
 
   return (
-    <div className={variant === 'card' ? styles.card : styles.row}>
-      {variant === 'card' && (
+    <div className={variant === 'card' ? styles.card : variant === 'panel' ? styles.panel : styles.row}>
+      {variant !== 'row' && (
         <div className={styles.cardHeader}>
           <span className={styles.cardTitle}>Where it&apos;s at</span>
           <Link href="/snapshot" className={styles.cardLink}>All songs</Link>
@@ -167,28 +194,12 @@ export default function SongHandoff({ songId, members, value, onChange, variant 
 
         <label className={styles.nextField}>
           <span className={styles.fieldLabel}>Next</span>
-          <input
-            className={styles.input}
-            value={draft}
-            maxLength={HANDOFF_NEXT_STEP_MAX}
-            placeholder="What happens next, in one sentence"
-            aria-label={`What happens next${labelSuffix}`}
-            enterKeyHint="done"
-            onFocus={() => { focused.current = true; }}
-            onChange={event => setDraft(event.target.value)}
-            onBlur={() => { focused.current = false; commitDraft(); }}
-            onKeyDown={event => {
-              if (event.key === 'Enter') {
-                event.preventDefault();
-                (event.target as HTMLInputElement).blur();
-              }
-              if (event.key === 'Escape') {
-                setDraft(value.nextStep);
-                focused.current = false;
-                requestAnimationFrame(() => (event.target as HTMLInputElement).blur());
-              }
-            }}
-          />
+          {variant === 'row' ? (
+            <input {...nextFieldProps} className={styles.input} />
+          ) : (
+            // Song page: a few lines deep so the whole next step is readable.
+            <textarea {...nextFieldProps} className={`${styles.input} ${styles.textarea}`} rows={3} />
+          )}
         </label>
       </div>
 

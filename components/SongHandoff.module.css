@@ -112,7 +112,31 @@
 
 .select option { background: #1A1414; color: #F4EDE4; }
 
+.textarea {
+  resize: none;
+  line-height: 1.45;
+  min-height: calc(3 * 1.45em + 16px);
+}
+
+/* Labels sit at the top when the field is a few lines deep. */
+.nextField:has(.textarea) .fieldLabel { align-items: flex-start; padding-top: 10px; }
+
 .input::placeholder { color: rgba(244, 237, 228, 0.3); }
+
+/* Head of the comments column (wide screens): fields stack to fit. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #2A2020;
+  background: #110D0D;
+  flex-shrink: 0;
+}
+
+.panel .fields { grid-template-columns: 1fr; }
+
+.panel .fieldLabel { width: 54px; justify-content: flex-start; }
 
 /* Snapshot list row */
 .row {
