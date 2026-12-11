@@ -39,6 +39,11 @@ export default function SnapshotPage() {
   // every edit, so a row does not jump away while someone is updating it.
   const [order, setOrder] = useState<string[]>([]);
   const [loadCount, setLoadCount] = useState(0);
+  // Rows edited since the filter last changed stay visible, so a song does not
+  // vanish mid-save (and a failed save can still show its error).
+  const [editedIds, setEditedIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => { setEditedIds(new Set()); }, [filter, query]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -90,14 +95,16 @@ export default function SnapshotPage() {
     const byId = new Map(songs.map(song => [song.id, song]));
     const ordered = order.map(id => byId.get(id)).filter((song): song is SnapshotSong => Boolean(song));
     return ordered.filter(song => {
+      if (editedIds.has(song.id)) return true;
       if (filter === NOBODY && song.withUserId) return false;
       if (filter !== 'all' && filter !== NOBODY && song.withUserId !== filter) return false;
       if (needle && !song.title.toLowerCase().includes(needle) && !song.nextStep.toLowerCase().includes(needle)) return false;
       return true;
     });
-  }, [songs, order, filter, query]);
+  }, [songs, order, filter, query, editedIds]);
 
   function updateSong(songId: string, next: SongHandoffValue) {
+    setEditedIds(prev => (prev.has(songId) ? prev : new Set(prev).add(songId)));
     setSongs(prev => prev.map(song => (song.id === songId ? { ...song, ...next } : song)));
   }
 

@@ -54,6 +54,10 @@ export default function SongHandoff({ songId, members, value, onChange, variant 
   const [error, setError] = useState<string | null>(null);
   const savedTimer = useRef<number | null>(null);
   const focused = useRef(false);
+  // Saves run one at a time, in order, and only the newest one's response is
+  // applied, so a slow earlier save can never overwrite a newer choice.
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
+  const latestSave = useRef(0);
 
   // Keep the field in step with saved values unless someone is typing.
   useEffect(() => {
@@ -64,13 +68,22 @@ export default function SongHandoff({ songId, members, value, onChange, variant 
     if (savedTimer.current) window.clearTimeout(savedTimer.current);
   }, []);
 
-  async function save(patch: { withUserId?: string | null; nextStep?: string }) {
+  function save(patch: { withUserId?: string | null; nextStep?: string }) {
     const previous = value;
+    const seq = ++latestSave.current;
     // Optimistic: the change shows at once, and is rolled back if it fails.
     onChange({ ...value, ...patch });
     setSaveState('saving');
     setError(null);
+    saveQueue.current = saveQueue.current.then(() => sendSave(patch, previous, seq));
+    return saveQueue.current;
+  }
 
+  async function sendSave(
+    patch: { withUserId?: string | null; nextStep?: string },
+    previous: SongHandoffValue,
+    seq: number
+  ) {
     try {
       const response = await fetch(`/api/songs/${songId}/handoff`, {
         method: 'PATCH',
@@ -81,11 +94,13 @@ export default function SongHandoff({ songId, members, value, onChange, variant 
       if (!response.ok || !payload?.handoff) {
         throw new Error(payload?.error || 'Could not save. Please try again.');
       }
+      if (seq !== latestSave.current) return;
       onChange(payload.handoff);
       setSaveState('saved');
       if (savedTimer.current) window.clearTimeout(savedTimer.current);
       savedTimer.current = window.setTimeout(() => setSaveState('idle'), 1600);
     } catch (saveError) {
+      if (seq !== latestSave.current) return;
       onChange(previous);
       setDraft(previous.nextStep);
       setSaveState('error');

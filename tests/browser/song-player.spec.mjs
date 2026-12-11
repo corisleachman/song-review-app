@@ -66,6 +66,7 @@ async function preparePlayer(page, fallback, renewal = false, requireGesture = f
     '/api/songs/song-one/versions': { versions },
     '/api/actions/by-song/song-one': { actions: [] },
     '/api/songs/song-one/tasks': { tasks: [] },
+    '/api/songs/song-one/handoff': { handoff: { withUserId: null, nextStep: '', updatedByUserId: null, updatedAt: null } },
   };
   for (const version of versions) {
     payloads[`/api/versions/${version.id}`] = { version };
@@ -74,7 +75,10 @@ async function preparePlayer(page, fallback, renewal = false, requireGesture = f
       song: payloads['/api/songs/song-one'].song, version, versions,
       ...(combinedPayload ? {
         identity: payloads['/api/auth/bootstrap'].identity,
-        extras: { threads: [], actions: [], tasks: [], members: [], visualizerEnabled: false },
+        extras: {
+          threads: [], actions: [], tasks: [], members: [], visualizerEnabled: false,
+          handoff: payloads['/api/songs/song-one/handoff'].handoff,
+        },
       } : {}),
     };
   }
