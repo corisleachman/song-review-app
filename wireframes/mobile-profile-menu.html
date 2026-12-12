@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E0A0A">
+<title>Song Room · Mobile profile menu mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@font-face {
+  font-family: 'ThunderLC';
+  src: url('fonts/Thunder-BoldLC.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --red: #C0392B;
+  --red-bright: #E8402E;
+  --red-readable: #ED4D3B;
+  --sand: #D4C4B0;
+  --bg: #0E0A0A;
+  --surface: #1C1515;
+  --surface-2: #261C1C;
+  --surface-3: #2E2222;
+  --text: #F4EDE4;
+  --text-2: rgba(244,237,228,0.55);
+  --text-3: rgba(244,237,228,0.28);
+  --border: rgba(244,237,228,0.08);
+  --border-mid: rgba(244,237,228,0.14);
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--bg); color: var(--text); font-family: 'DM Sans', -apple-system, sans-serif; min-height: 100%; }
+body { overscroll-behavior: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+
+/* ---------- Mockup controls ---------- */
+.mock-controls {
+  position: sticky; top: 0; z-index: 5;
+  background: #F2E58C; color: #0E0A0A;
+  padding: calc(8px + var(--safe-t)) 12px 10px;
+  display: grid; gap: 8px;
+}
+.mock-row { display: flex; align-items: center; gap: 8px; }
+.mock-label { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; width: 52px; flex-shrink: 0; }
+.seg { display: flex; flex: 1; border: 1.5px solid #0E0A0A; }
+.seg button { flex: 1; padding: 7px 4px; font-size: 12px; font-weight: 700; color: #0E0A0A; }
+.seg button + button { border-left: 1.5px solid #0E0A0A; }
+.seg button[aria-pressed="true"] { background: #0E0A0A; color: #F2E58C; }
+
+/* ---------- Top nav (dashboard) ---------- */
+.topnav {
+  position: sticky; top: var(--controls-h, 0px); z-index: 4;
+  display: flex; align-items: center;
+  min-height: 76px;
+  background: rgba(14,10,10,0.94);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  padding: 0 10px 0 18px;
+}
+.ws { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.ws-text { display: grid; gap: 4px; min-width: 0; }
+.ws-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.48); }
+.ws-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-chev { color: var(--text-3); }
+.role { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 7px; background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.72); margin-right: 6px; }
+
+.avatar-btn {
+  width: 72px; height: 72px; display: grid; place-items: center; flex-shrink: 0;
+  border-radius: 50%;
+}
+.avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 20px; font-weight: 700;
+  background: var(--red); color: var(--text);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px rgba(244,237,228,0.18);
+  transition: transform 160ms var(--ease-out), box-shadow 160ms;
+  overflow: hidden;
+}
+.avatar-btn:active .avatar { transform: scale(0.92); }
+.avatar-btn[aria-expanded="true"] .avatar { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--red-readable); }
+.avatar.was { width: 32px; height: 32px; font-size: 12px; }
+
+/* ---------- Fake dashboard content ---------- */
+.page { padding: 22px 18px calc(120px + var(--safe-b)); }
+.h1 { font-family: 'ThunderLC', 'DM Sans', sans-serif; font-size: 52px; line-height: 0.9; text-transform: uppercase; letter-spacing: 0.01em; margin-bottom: 18px; }
+.hint { font-size: 13px; color: var(--text-2); line-height: 1.5; margin-bottom: 18px; border-left: 2px solid var(--red); padding-left: 10px; }
+.song { display: flex; gap: 12px; align-items: center; padding: 12px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 8px; }
+.art { width: 48px; height: 48px; background: linear-gradient(135deg, #3a2323, #1c1515); flex-shrink: 0; }
+.song-t { font-weight: 700; font-size: 15px; }
+.song-s { font-size: 12px; color: var(--text-2); margin-top: 3px; }
+.badge { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--red-readable); border: 1px solid rgba(237,77,59,0.4); padding: 3px 6px; }
+
+/* ---------- Song page bottom bar ---------- */
+.bottombar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 4;
+  display: none; gap: 10px; align-items: center;
+  padding: 12px 16px calc(12px + var(--safe-b));
+  background: rgba(14,10,10,0.96); border-top: 1px solid var(--border);
+}
+.screen-song .bottombar { display: flex; }
+.screen-song .topnav .avatar-btn { visibility: hidden; }
+.bb-btn { height: 56px; border: 1px solid var(--border-mid); background: rgba(255,255,255,0.04); display: grid; place-items: center; color: rgba(255,255,255,0.7); }
+.bb-share { flex: 1; font-size: 13px; font-weight: 700; letter-spacing: 0.12em; }
+.bb-icon { width: 56px; }
+.bb-avatar-btn { width: 64px; height: 64px; display: grid; place-items: center; margin: -4px -4px -4px 0; }
+.bb-avatar { width: 56px; height: 56px; background: var(--red); color: var(--text); display: grid; place-items: center; font-size: 20px; font-weight: 700; transition: transform 160ms var(--ease-out), outline-color 160ms; outline: 2px solid transparent; outline-offset: 2px; }
+.bb-avatar-btn:active .bb-avatar { transform: scale(0.92); }
+.bb-avatar-btn[aria-expanded="true"] .bb-avatar { outline-color: var(--red-readable); }
+
+/* ---------- Menu shared ---------- */
+.backdrop {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(6,4,4,0.62);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 240ms ease;
+}
+.open .backdrop { opacity: 1; pointer-events: auto; }
+
+.panel {
+  position: fixed; z-index: 21;
+  background: var(--surface);
+  border: 1px solid var(--border-mid);
+  box-shadow: 0 24px 64px rgba(0,0,0,0.65);
+  display: flex; flex-direction: column;
+  visibility: hidden;
+  transition: transform 380ms var(--ease-out), visibility 0s linear 380ms;
+  touch-action: none;
+}
+.open .panel { visibility: visible; transition: transform 380ms var(--ease-out), visibility 0s; }
+.panel.dragging { transition: none; }
+
+.handle { width: 40px; height: 4px; background: var(--border-mid); margin: 10px auto 0; flex-shrink: 0; }
+
+.who { display: flex; align-items: center; gap: 14px; padding: 20px 22px 18px; border-bottom: 1px solid var(--border); position: relative; }
+.who-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--red); display: grid; place-items: center; font-size: 22px; font-weight: 700; flex-shrink: 0; }
+.who-name { font-size: 18px; font-weight: 700; }
+.who-sub { font-size: 13px; color: var(--text-2); margin-top: 3px; }
+.close { position: absolute; top: 14px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--text-2); }
+
+.items { padding: 10px 10px 6px; display: grid; gap: 4px; }
+.item {
+  display: flex; align-items: center; gap: 16px;
+  min-height: 60px; padding: 0 14px;
+  font-size: 17px; font-weight: 600; color: rgba(244,237,228,0.9);
+  position: relative;
+  transition: background 120ms;
+}
+.item:active { background: rgba(244,237,228,0.08); }
+.item .ic { width: 40px; height: 40px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--border); color: var(--sand); flex-shrink: 0; }
+.item .chev { margin-left: auto; color: var(--text-3); }
+.item[aria-current="page"] { background: var(--surface-2); color: var(--text); }
+.item[aria-current="page"]::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; background: var(--red); }
+.item[aria-current="page"] .ic { background: var(--red); border-color: var(--red); color: var(--text); }
+.item .now { margin-left: auto; font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red-readable); }
+
+.foot { padding: 8px 20px calc(18px + var(--safe-b)); border-top: 1px solid var(--border); margin-top: 6px; }
+.signout { width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--border-mid); font-size: 15px; font-weight: 700; color: var(--text-2); margin-top: 10px; transition: background 120ms, color 120ms; }
+.signout:active { background: rgba(192,57,43,0.16); color: var(--red-readable); border-color: rgba(237,77,59,0.5); }
+
+/* Item entrance stagger */
+.items > *, .foot, .who { opacity: 0; transform: translateY(8px); }
+.open .items > *, .open .foot, .open .who { animation: rise 300ms var(--ease-out) forwards; animation-delay: calc(60ms + var(--i, 0) * 35ms); }
+@keyframes rise { to { opacity: 1; transform: none; } }
+
+/* ---------- Variant A: bottom sheet (full width) ---------- */
+.v-sheet .panel { left: 0; right: 0; bottom: 0; border-width: 1px 0 0; transform: translateY(105%); max-height: 88vh; }
+.v-sheet.open .panel { transform: translateY(var(--drag, 0px)); }
+.v-sheet .close { display: none; }
+
+/* ---------- Variant B: side drawer (~78%) ---------- */
+.v-drawer .panel { top: 0; right: 0; bottom: 0; width: min(78vw, 360px); border-width: 0 0 0 1px; transform: translateX(105%); padding-top: var(--safe-t); }
+.v-drawer.open .panel { transform: translateX(var(--drag, 0px)); }
+.v-drawer .handle { display: none; }
+.v-drawer .who { flex-direction: column; align-items: flex-start; padding-top: 26px; gap: 12px; }
+.v-drawer .who-avatar { width: 72px; height: 72px; font-size: 28px; }
+.v-drawer .foot { margin-top: auto; }
+.v-drawer .items > *, .v-drawer .who, .v-drawer .foot { transform: translateX(16px); }
+
+/* ---------- Variant C: drop-down from the top (full width) ---------- */
+.v-drop .panel { left: 0; right: 0; top: 0; border-width: 0 0 1px; transform: translateY(-105%); padding-top: var(--safe-t); }
+.v-drop.open .panel { transform: translateY(var(--drag, 0px)); }
+.v-drop .handle { order: 99; margin: 4px auto 10px; }
+.v-drop .items > *, .v-drop .who, .v-drop .foot { transform: translateY(-8px); }
+.v-drop .foot { padding-bottom: 12px; }
+
+/* Song-page entry: sheet and drop variants still work; drawer comes in from the right as usual */
+
+@media (prefers-reduced-motion: reduce) {
+  .panel, .open .panel { transition: opacity 150ms, visibility 0s; }
+  .open .items > *, .open .foot, .open .who { animation-duration: 1ms; animation-delay: 0ms; }
+}
+
+/* Compare note */
+.compare { display: flex; gap: 18px; align-items: center; margin: 4px 0 22px; padding: 14px; border: 1px dashed var(--border-mid); }
+.compare-col { display: grid; justify-items: center; gap: 6px; font-size: 11px; color: var(--text-2); }
+.compare .avatar { box-shadow: none; }
+</style>
+</head>
+<body>
+
+<div class="mock-controls" id="controls">
+  <div class="mock-row">
+    <span class="mock-label">Style</span>
+    <div class="seg" data-group="variant">
+      <button aria-pressed="true" data-v="sheet">A · Sheet</button>
+      <button aria-pressed="false" data-v="drawer">B · Drawer</button>
+      <button aria-pressed="false" data-v="drop">C · Drop</button>
+    </div>
+  </div>
+  <div class="mock-row">
+    <span class="mock-label">Screen</span>
+    <div class="seg" data-group="screen">
+      <button aria-pressed="true" data-s="dash">Dashboard (top nav)</button>
+      <button aria-pressed="false" data-s="song">Song page (bottom bar)</button>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="v-sheet">
+  <header class="topnav">
+    <div class="ws">
+      <div class="ws-text">
+        <span class="ws-eyebrow">Workspace</span>
+        <span class="ws-name">The Late Shift</span>
+      </div>
+      <svg class="ws-chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <span class="role">Owner</span>
+    <button class="avatar-btn js-open" aria-label="Account menu" aria-expanded="false" aria-haspopup="menu">
+      <span class="avatar">C</span>
+    </button>
+  </header>
+
+  <main class="page">
+    <h1 class="h1" id="pageTitle">Songs</h1>
+    <p class="hint">Mockup. Tap your profile picture to open the menu. Switch styles in the yellow bar. Swipe the menu away, tap outside it, or tap a link to close.</p>
+
+    <div class="compare">
+      <div class="compare-col"><span class="avatar was">C</span>Today · 32px</div>
+      <div class="compare-col"><span class="avatar">C</span>New · 56px, 72px tap area</div>
+    </div>
+
+    <div class="song"><div class="art"></div><div><div class="song-t">Northern Line</div><div class="song-s">v4 · 3 new comments</div></div><span class="badge">3</span></div>
+    <div class="song"><div class="art"></div><div><div class="song-t">Glasshouse</div><div class="song-s">v2 · mixing</div></div></div>
+    <div class="song"><div class="art"></div><div><div class="song-t">Paper Moons</div><div class="song-s">v7 · ready to master</div></div></div>
+    <div class="song"><div class="art"></div><div><div class="song-t">Last Bus Home</div><div class="song-s">v1 · demo</div></div></div>
+    <div class="song"><div class="art"></div><div><div class="song-t">Saltwater</div><div class="song-s">v3 · vocals next</div></div></div>
+  </main>
+
+  <nav class="bottombar" aria-label="Song actions">
+    <button class="bb-btn bb-share">SHARE</button>
+    <button class="bb-btn bb-icon" aria-label="Workspaces">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="6" height="6"/><rect x="10" y="2" width="6" height="6"/><rect x="2" y="10" width="6" height="6"/><rect x="10" y="10" width="6" height="6"/></svg>
+    </button>
+    <button class="bb-avatar-btn js-open" aria-label="Account menu" aria-expanded="false" aria-haspopup="menu">
+      <span class="bb-avatar">C</span>
+    </button>
+  </nav>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <div class="panel" id="panel" role="menu" aria-label="Account options">
+    <div class="handle" aria-hidden="true"></div>
+    <div class="who" style="--i:0">
+      <span class="who-avatar">C</span>
+      <div>
+        <div class="who-name">Coris</div>
+        <div class="who-sub">The Late Shift · Owner</div>
+      </div>
+      <button class="close js-close" aria-label="Close menu">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg>
+      </button>
+    </div>
+
+    <div class="items">
+      <a href="#" class="item" role="menuitem" data-page="Songs" style="--i:1">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="6" height="6"/><rect x="10" y="2" width="6" height="6"/><rect x="2" y="10" width="6" height="6"/><rect x="10" y="10" width="6" height="6"/></svg></span>
+        Dashboard
+      </a>
+      <a href="#" class="item" role="menuitem" data-page="Playlists" style="--i:2">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h10M2 8h10M2 12h6"/><circle cx="13.5" cy="13" r="2"/><path d="M15.5 13V6l1.5-.5"/></svg></span>
+        Playlists
+      </a>
+      <a href="#" class="item" role="menuitem" data-page="Snapshot" style="--i:3">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 6h3l1.5-2h5L13 6h3v9H2z"/><circle cx="9" cy="10" r="2.6"/></svg></span>
+        Snapshot
+      </a>
+      <a href="#" class="item" role="menuitem" data-page="Settings" style="--i:4">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 5h8M14 5h1M3 13h1M7 13h8"/><circle cx="12.5" cy="5" r="1.6"/><circle cx="5.5" cy="13" r="1.6"/></svg></span>
+        Settings
+      </a>
+    </div>
+
+    <div class="foot" style="--i:5">
+      <button class="signout js-close" role="menuitem">
+        <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H3v12h4"/><polyline points="12,6 16,9 12,12"/><line x1="16" y1="9" x2="6" y2="9"/></svg>
+        Sign out
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const app = document.getElementById('app');
+  const panel = document.getElementById('panel');
+  const backdrop = document.getElementById('backdrop');
+  const controls = document.getElementById('controls');
+  let variant = 'sheet';
+  let current = 'Songs';
+  let lastTrigger = null;
+
+  const setControlsHeight = () => document.documentElement.style.setProperty('--controls-h', controls.offsetHeight + 'px');
+  setControlsHeight();
+  window.addEventListener('resize', setControlsHeight);
+
+  function markCurrent() {
+    panel.querySelectorAll('.item').forEach(el => {
+      const on = el.dataset.page === current;
+      if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+      const old = el.querySelector('.now'); if (old) old.remove();
+      if (on) { const s = document.createElement('span'); s.className = 'now'; s.textContent = "You're here"; el.appendChild(s); }
+    });
+  }
+
+  function open(trigger) {
+    lastTrigger = trigger;
+    markCurrent();
+    panel.style.removeProperty('--drag');
+    // restart stagger animation
+    panel.querySelectorAll('.items > *, .foot, .who').forEach(el => { el.style.animation = 'none'; el.offsetHeight; el.style.animation = ''; });
+    app.classList.add('open');
+    document.querySelectorAll('.js-open').forEach(b => b.setAttribute('aria-expanded', 'true'));
+    if (navigator.vibrate) navigator.vibrate(8);
+  }
+  function close() {
+    app.classList.remove('open');
+    panel.style.removeProperty('--drag');
+    document.querySelectorAll('.js-open').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    if (lastTrigger) lastTrigger.focus({ preventScroll: true });
+  }
+
+  document.querySelectorAll('.js-open').forEach(b => b.addEventListener('click', () => app.classList.contains('open') ? close() : open(b)));
+  document.querySelectorAll('.js-close').forEach(b => b.addEventListener('click', close));
+  backdrop.addEventListener('click', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+  panel.querySelectorAll('.item').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    current = a.dataset.page;
+    document.getElementById('pageTitle').textContent = current;
+    setTimeout(close, 90);
+  }));
+
+  // Segmented controls
+  document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+    const btn = e.target.closest('button'); if (!btn) return;
+    seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    if (btn.dataset.v) {
+      close();
+      variant = btn.dataset.v;
+      app.classList.remove('v-sheet', 'v-drawer', 'v-drop');
+      app.classList.add('v-' + variant);
+    }
+    if (btn.dataset.s) {
+      close();
+      app.classList.toggle('screen-song', btn.dataset.s === 'song');
+      document.getElementById('pageTitle').textContent = btn.dataset.s === 'song' ? 'Northern Line' : current;
+    }
+  }));
+
+  // Swipe to dismiss
+  let start = null, delta = 0;
+  panel.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    start = { x: t.clientX, y: t.clientY };
+    delta = 0;
+    panel.classList.add('dragging');
+  }, { passive: true });
+  panel.addEventListener('touchmove', e => {
+    if (!start) return;
+    const t = e.touches[0];
+    const dx = t.clientX - start.x, dy = t.clientY - start.y;
+    if (variant === 'sheet') delta = Math.max(0, dy);
+    else if (variant === 'drawer') delta = Math.max(0, dx);
+    else delta = Math.min(0, dy);
+    panel.style.setProperty('--drag', delta + 'px');
+    backdrop.style.opacity = String(Math.max(0.15, 1 - Math.abs(delta) / 400));
+  }, { passive: true });
+  panel.addEventListener('touchend', () => {
+    panel.classList.remove('dragging');
+    backdrop.style.opacity = '';
+    if (Math.abs(delta) > 70) close(); else panel.style.removeProperty('--drag');
+    start = null;
+  });
+})();
+</script>
+</body>
+</html>
