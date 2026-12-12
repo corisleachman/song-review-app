@@ -171,6 +171,21 @@ test('mobile version workspace switcher restores focus after Escape', async ({ p
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 });
 
+test('mobile version profile menu links to Snapshot', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile-chromium', 'This menu is in the mobile version navigation.');
+  await preparePlayer(page, false);
+  const nav = page.locator('nav').filter({ has: page.getByRole('button', { name: 'Account menu' }) });
+  await nav.getByRole('button', { name: 'Account menu' }).click();
+  const menu = page.getByRole('menu', { name: 'Account options' });
+  await expect(menu.getByRole('menuitem')).toHaveText(['Dashboard', 'Playlists', 'Snapshot', 'Settings', 'Sign out']);
+  const menuBox = await menu.boundingBox();
+  expect(menuBox.y + menuBox.height).toBeLessThanOrEqual((page.viewportSize()?.height ?? 0) + 1);
+  if (process.env.MENU_SHOT) await page.screenshot({ path: process.env.MENU_SHOT });
+  await page.route('**/snapshot', route => route.fulfill({ contentType: 'text/html', body: '<p>snapshot</p>' }));
+  await menu.getByRole('menuitem', { name: 'Snapshot' }).click();
+  await expect(page).toHaveURL(/\/snapshot$/);
+});
+
 async function mediaState(page) {
   return page.evaluate(() => {
     const audio = window.playerTestMedia.at(-1);

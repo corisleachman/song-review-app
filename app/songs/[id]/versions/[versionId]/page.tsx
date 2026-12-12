@@ -16,6 +16,7 @@ import { useDialogFocus } from '@/lib/useDialogFocus';
 import { getVersionDisplayLabel } from '@/lib/versionDisplay';
 import styles from './version.module.css';
 import WorkspaceSwitcher from '@/components/WorkspaceSwitcher';
+import AccountMenu from '@/components/AccountMenu';
 import BetaBanner from '@/components/BetaBanner';
 import VersionCommentsPanel from './VersionCommentsPanel';
 import VersionPageSkeleton from './VersionPageSkeleton';
@@ -4133,17 +4134,13 @@ function VersionPageInner() {
               <line x1="16" y1="9" x2="6" y2="9"/>
             </svg>
           </button>
-          <button
-            className={styles.mobileNavAvatar}
-            aria-label="Settings"
-            onClick={() => navigateFromReview('/settings')}
-          >
-            {avatarUrl ? (
-              <img src={avatarUrl} alt="" />
-            ) : (
-              identity?.[0]?.toUpperCase() ?? 'U'
-            )}
-          </button>
+          <AccountMenu
+            label={identity || 'Account'}
+            avatarUrl={avatarUrl}
+            placement="above"
+            avatarClassName={styles.mobileNavAvatar}
+            onNavigate={navigateFromReview}
+          />
         </div>
       </nav>
 
