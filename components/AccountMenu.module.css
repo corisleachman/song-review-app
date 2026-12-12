@@ -48,6 +48,11 @@
   -webkit-backdrop-filter: blur(16px);
 }
 
+.menuAbove {
+  top: auto;
+  bottom: calc(100% + 10px);
+}
+
 .menuLabel {
   padding: 8px 10px;
   font-size: 12px;

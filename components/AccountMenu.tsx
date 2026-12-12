@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { createClient } from '@/lib/supabase';
 import { clearAuth, clearIdentity } from '@/lib/auth';
 import styles from './AccountMenu.module.css';
@@ -11,13 +11,26 @@ interface AccountMenuProps {
   label: string;
   avatarUrl?: string | null;
   onSignOut?: () => Promise<void> | void;
+  /** Open the menu above the avatar (for a bar at the bottom of the screen). */
+  placement?: 'below' | 'above';
+  /** Replaces the default round avatar style. */
+  avatarClassName?: string;
+  /** Handle navigation yourself (return false to stay); the menu closes either way. */
+  onNavigate?: (href: string) => boolean | void;
 }
 
 function getInitial(value: string) {
   return value.trim().charAt(0).toUpperCase() || '?';
 }
 
-export default function AccountMenu({ label, avatarUrl = null, onSignOut }: AccountMenuProps) {
+export default function AccountMenu({
+  label,
+  avatarUrl = null,
+  onSignOut,
+  placement = 'below',
+  avatarClassName,
+  onNavigate,
+}: AccountMenuProps) {
   const pathname = usePathname();
   const [supabase] = useState(() => createClient());
   const [open, setOpen] = useState(false);
@@ -80,6 +93,13 @@ export default function AccountMenu({ label, avatarUrl = null, onSignOut }: Acco
     };
   }, [open]);
 
+  const handleLinkClick = (event: ReactMouseEvent<HTMLAnchorElement>, href: string) => {
+    setOpen(false);
+    if (!onNavigate) return;
+    event.preventDefault();
+    onNavigate(href);
+  };
+
   const handleSignOut = async () => {
     setSigningOut(true);
 
@@ -121,20 +141,20 @@ export default function AccountMenu({ label, avatarUrl = null, onSignOut }: Acco
           }
         }}
       >
-        <span className={styles.avatar} aria-hidden="true">
+        <span className={avatarClassName ?? styles.avatar} aria-hidden="true">
           {avatarUrl ? <img src={avatarUrl} alt="" /> : getInitial(label)}
         </span>
       </button>
 
       {open && (
-        <div ref={menuRef} id="account-menu-panel" className={styles.menu} role="menu" aria-label="Account options">
+        <div ref={menuRef} id="account-menu-panel" className={`${styles.menu} ${placement === 'above' ? styles.menuAbove : ''}`} role="menu" aria-label="Account options">
           <div className={styles.menuLabel} role="presentation">{label}</div>
           <Link
             href="/dashboard"
             className={styles.menuLink}
             role="menuitem"
             aria-current={pathname === '/dashboard' ? 'page' : undefined}
-            onClick={() => setOpen(false)}
+            onClick={event => handleLinkClick(event, '/dashboard')}
           >
             Dashboard
           </Link>
@@ -143,7 +163,7 @@ export default function AccountMenu({ label, avatarUrl = null, onSignOut }: Acco
             className={styles.menuLink}
             role="menuitem"
             aria-current={pathname?.startsWith('/playlists') ? 'page' : undefined}
-            onClick={() => setOpen(false)}
+            onClick={event => handleLinkClick(event, '/playlists')}
           >
             Playlists
           </Link>
@@ -152,7 +172,7 @@ export default function AccountMenu({ label, avatarUrl = null, onSignOut }: Acco
             className={styles.menuLink}
             role="menuitem"
             aria-current={pathname?.startsWith('/snapshot') ? 'page' : undefined}
-            onClick={() => setOpen(false)}
+            onClick={event => handleLinkClick(event, '/snapshot')}
           >
             Snapshot
           </Link>
@@ -161,7 +181,7 @@ export default function AccountMenu({ label, avatarUrl = null, onSignOut }: Acco
             className={styles.menuLink}
             role="menuitem"
             aria-current={pathname?.startsWith('/settings') ? 'page' : undefined}
-            onClick={() => setOpen(false)}
+            onClick={event => handleLinkClick(event, '/settings')}
           >
             Settings
           </Link>
