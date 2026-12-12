@@ -178,8 +178,12 @@ test('mobile version profile menu links to Snapshot', async ({ page }, testInfo)
   await nav.getByRole('button', { name: 'Account menu' }).click();
   const menu = page.getByRole('menu', { name: 'Account options' });
   await expect(menu.getByRole('menuitem')).toHaveText(['Dashboard', 'Playlists', 'Snapshot', 'Settings', 'Sign out']);
-  const menuBox = await menu.boundingBox();
-  expect(menuBox.y + menuBox.height).toBeLessThanOrEqual((page.viewportSize()?.height ?? 0) + 1);
+  // The sheet slides up; wait for it to settle fully on screen.
+  await expect.poll(async () => {
+    const box = await menu.boundingBox();
+    return box ? box.y + box.height : Infinity;
+  }).toBeLessThanOrEqual((page.viewportSize()?.height ?? 0) + 1);
+  await page.waitForTimeout(500);
   if (process.env.MENU_SHOT) await page.screenshot({ path: process.env.MENU_SHOT });
   await page.route('**/snapshot', route => route.fulfill({ contentType: 'text/html', body: '<p>snapshot</p>' }));
   await menu.getByRole('menuitem', { name: 'Snapshot' }).click();

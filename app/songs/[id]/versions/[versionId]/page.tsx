@@ -4140,6 +4140,10 @@ function VersionPageInner() {
             placement="above"
             avatarClassName={styles.mobileNavAvatar}
             onNavigate={navigateFromReview}
+            subtitle={[
+              workspaceNameForNav,
+              membershipRoleForNav ? `${membershipRoleForNav[0].toUpperCase()}${membershipRoleForNav.slice(1)}` : null,
+            ].filter(Boolean).join(' · ')}
           />
         </div>
       </nav>
