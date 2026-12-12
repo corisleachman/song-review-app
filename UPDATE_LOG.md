@@ -10449,3 +10449,12 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - New migration adds `songs.priority_rank`, an index on `(account_id, priority_rank)` and that function.
   - Files changed: `supabase/migrations/20261211170000_song_priority_order.sql`, `lib/songHandoff.ts`, `app/api/workspace/snapshot/order/route.ts`, `app/snapshot/page.tsx`, `app/snapshot/snapshot.module.css`, `UPDATE_LOG.md`, `public-mvp-roadmap.md`, `PRODUCT_BACKLOG.md`, `LAUNCH_CHECKLIST.md`
   - Notes: `tsc`, eslint and the 711 unit tests pass; mouse, keyboard and touch drags checked locally against staging; CI green; Codex finding (rollback after a mixed success and failure) fixed. Owner ran the migration on staging and Production, checked the Preview ("It worked well") and it was merged and deployed 11 Dec.
+
+- 12 December 2026: Snapshot link in the song page's mobile profile menu (B55 follow-up, PR #221).
+  - What we were trying to achieve: reach the Snapshot from the profile image on a phone, wherever you are. Owner request.
+  - What changed:
+    - On phones, the profile image in the song page's bottom bar used to go straight to Settings. It now opens the same account menu as the rest of the app (Dashboard, Playlists, Snapshot, Settings, Sign out), opening upwards from the bar. The app header's profile menu already had Snapshot.
+    - Links in that menu go through the song page's own navigation, so an unsaved comment is still confirmed and playback stops.
+    - `AccountMenu` gained optional `placement="above"`, `avatarClassName` and `onNavigate` props.
+  - Files changed: `components/AccountMenu.tsx`, `components/AccountMenu.module.css`, `app/songs/[id]/versions/[versionId]/page.tsx`, `tests/browser/song-player.spec.mjs`, `UPDATE_LOG.md`, `public-mvp-roadmap.md`
+  - Notes: `tsc`, 711 unit tests and the song page browser tests (new mobile menu test, both WCAG scans) pass; CI green; Codex found nothing. Owner checked the Preview and asked to roll it out on 12 Dec. No data changes.
