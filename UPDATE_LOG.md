@@ -10458,3 +10458,14 @@ Updated LAUNCH_CHECKLIST.md and PRODUCT_BACKLOG.md with the hosted checks, live 
     - `AccountMenu` gained optional `placement="above"`, `avatarClassName` and `onNavigate` props.
   - Files changed: `components/AccountMenu.tsx`, `components/AccountMenu.module.css`, `app/songs/[id]/versions/[versionId]/page.tsx`, `tests/browser/song-player.spec.mjs`, `UPDATE_LOG.md`, `public-mvp-roadmap.md`
   - Notes: `tsc`, 711 unit tests and the song page browser tests (new mobile menu test, both WCAG scans) pass; CI green; Codex found nothing. Owner checked the Preview and asked to roll it out on 12 Dec. No data changes.
+
+- 12 December 2026: Mobile profile menu becomes a full-width bottom sheet, with a bigger avatar (PR #224).
+  - What we were trying to achieve: make the phone profile menu easier to hit and easier to read. Owner feedback: the avatar was tiny, the tap target small, and the menu "pokey" and flat. Three styles were mocked up first ([wireframe](https://corisleachman.github.io/song-review-app/wireframes/mobile-profile-menu.html), PR #223) and the owner picked the bottom sheet.
+  - What changed:
+    - On screens 768px and narrower, the account menu opens as a full-width bottom sheet over a dimmed backdrop. It slides up and the rows rise in one after another. Swipe down, tap outside or press Escape to close. The page behind doesn't scroll while it's open, and reduced-motion settings are respected.
+    - The sheet shows the avatar, name and "Workspace · Role" at the top. Rows are 60px tall with an icon each, the current page gets a red marker and "You're here", and Sign out sits on its own at the bottom.
+    - Top nav avatar on mobile goes from 32px to 52px, with a 64px tap area and a red ring while the menu is open.
+    - The song page's bottom-bar avatar opens the same sheet. It stays 44px so it lines up with the other bar buttons.
+    - Desktop dropdown unchanged. `AccountMenu` gained an optional `subtitle` prop.
+  - Files changed: `components/AccountMenu.tsx`, `components/AccountMenu.module.css`, `components/WorkspaceSwitcher.tsx`, `app/songs/[id]/versions/[versionId]/page.tsx`, `tests/critical-contracts.test.mjs`, `tests/browser/song-player.spec.mjs`, `UPDATE_LOG.md`
+  - Notes: `tsc`, eslint and the 711 unit tests pass; the mobile menu → Snapshot, workspace switcher focus and WCAG browser tests pass on desktop and mobile; CI green. Owner checked the Preview and asked to set it live on 12 Dec. No data changes.
