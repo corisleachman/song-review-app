@@ -987,9 +987,9 @@ test('mobile authenticated navigation keeps every global destination reachable',
   assert.match(shell, /variant="mobile"/u);
   assert.match(switcher, /<AccountMenu/u);
   assertIncludesAll(accountMenu, [
-    'href="/dashboard"',
-    'href="/playlists"',
-    'href="/settings"',
+    "href: '/dashboard'",
+    "href: '/playlists'",
+    "href: '/settings'",
     "'Sign out'",
     'aria-haspopup="menu"',
   ], 'mobile account menu');

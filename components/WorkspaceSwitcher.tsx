@@ -258,6 +258,7 @@ export default function WorkspaceSwitcher({
               label={userLabel || 'Account'}
               avatarUrl={avatarUrl}
               onSignOut={onSignOut}
+              subtitle={[workspaceName, roleLabel].filter(Boolean).join(' · ')}
             />
           </div>
         </div>
