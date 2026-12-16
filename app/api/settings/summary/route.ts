@@ -21,6 +21,22 @@ async function countWorkspaceSongs(workspaceId: string) {
   return count ?? 0;
 }
 
+// The bootstrap workspace record does not include storage usage, so read it
+// directly. Settings > Plan showed 0 used before this.
+async function readStorageBytesUsed(workspaceId: string) {
+  const { data, error } = await supabaseServer
+    .from('accounts')
+    .select('storage_bytes_used')
+    .eq('id', workspaceId)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Error reading storage usage:', safeErrorDetails(error));
+    return 0;
+  }
+  return typeof data?.storage_bytes_used === 'number' ? data.storage_bytes_used : 0;
+}
+
 export async function GET() {
   try {
     noStore();
@@ -32,11 +48,12 @@ export async function GET() {
     }
 
     const ownerAccess = resolved.identity.membershipRole === 'owner';
-    const [theme, members, songCount, invites] = await Promise.all([
+    const [theme, members, songCount, invites, storageBytesUsed] = await Promise.all([
       loadThemeSettings(resolved.identity),
       listWorkspaceMembers(resolved.identity.workspaceId),
       countWorkspaceSongs(resolved.identity.workspaceId),
       ownerAccess ? listWorkspaceInvites(resolved.identity.workspaceId) : Promise.resolve([]),
+      readStorageBytesUsed(resolved.identity.workspaceId),
     ]);
 
     return NextResponse.json(
@@ -45,7 +62,7 @@ export async function GET() {
         workspace: {
           plan: resolved.bootstrap.workspace.plan,
           notification_mode: resolved.bootstrap.workspace.notification_mode ?? 'all_members',
-          storage_bytes_used: ((resolved.bootstrap.workspace as unknown) as { storage_bytes_used?: number }).storage_bytes_used ?? 0,
+          storage_bytes_used: storageBytesUsed,
         },
         theme,
         members,

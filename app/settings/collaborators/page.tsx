@@ -1,7 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useSettingsData, useSettingsActions } from '@/lib/settingsContext';
+import { getCollaboratorLimit } from '@/lib/plans';
+import { trackPlanEvent } from '@/lib/planEventsClient';
 import styles from '../settings.module.css';
 
 function formatDate(value: string) {
@@ -12,7 +15,7 @@ function formatRole(value: string) {
 }
 
 export default function CollaboratorsPage() {
-  const { isOwner, members, invites, loading } = useSettingsData();
+  const { isOwner, members, invites, loading, workspacePlan } = useSettingsData();
   const { setMembers, setInvites, setUpgradeModalType } = useSettingsActions();
 
   const [inviteEmail, setInviteEmail] = useState('');
@@ -150,6 +153,14 @@ export default function CollaboratorsPage() {
   const pendingInvites = invites.filter(i => i.status === 'pending');
   const pastInvites = invites.filter(i => i.status !== 'pending');
 
+  // Free workspaces have a collaborator cap. Members and live pending invites
+  // both take a place, matching the server check in /api/workspace/invites.
+  const collaboratorLimit = getCollaboratorLimit(workspacePlan ?? 'free');
+  const now = Date.now();
+  const placesUsed = members.filter(m => m.role !== 'owner').length
+    + pendingInvites.filter(i => new Date(i.expires_at).getTime() > now).length;
+  const atCollaboratorLimit = collaboratorLimit !== null && placesUsed >= collaboratorLimit;
+
   return (
     <div className={styles.sectionContainer}>
       <div className={styles.sectionHeading}>
@@ -185,6 +196,27 @@ export default function CollaboratorsPage() {
               {sendingInvite ? 'Sending…' : 'Send invite'}
             </button>
           </div>
+          {collaboratorLimit !== null && (
+            <p className={atCollaboratorLimit ? styles.limitHintFull : styles.limitHint}>
+              {atCollaboratorLimit ? (
+                <>
+                  You&apos;ve used all {collaboratorLimit} collaborator places on Free. Revoke a pending invite or
+                  remove a member to free one up, or{' '}
+                  <Link
+                    href="/upgrade?plan=pro"
+                    onClick={() => trackPlanEvent('upgrade_prompt_selected', 'collaborators', { targetPlan: 'pro' })}
+                  >
+                    upgrade to Pro
+                  </Link>{' '}
+                  for unlimited collaborators.
+                </>
+              ) : (
+                <>
+                  {placesUsed} of {collaboratorLimit} collaborator places used. Pending invites count toward the limit.
+                </>
+              )}
+            </p>
+          )}
         </div>
       </div>
 

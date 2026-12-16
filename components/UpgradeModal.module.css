@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 10050;
   display: grid;
   place-items: center;
   padding: 24px;
@@ -81,4 +81,31 @@
 .primaryButton:disabled {
   cursor: default;
   opacity: 0.6;
+}
+
+.benefit {
+  margin-top: 10px;
+  color: #fff;
+}
+
+.hint {
+  margin: 10px 0 0;
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .actions .primaryButton {
+    order: -1;
+    flex: 1 1 100%;
+  }
+
+  .actions .secondaryButton {
+    flex: 1 1 0;
+  }
 }

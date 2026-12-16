@@ -13,6 +13,7 @@ import {
   isPlanAtLeast,
   type AccountPlan,
 } from '@/lib/plans';
+import { trackPlanEvent } from '@/lib/planEventsClient';
 import styles from '../settings.module.css';
 
 const canToggleForTesting = process.env.NODE_ENV !== 'production';
@@ -187,7 +188,10 @@ export default function PlanPage() {
             <button
               type="button"
               className={styles.primaryButton}
-              onClick={() => router.push('/upgrade?returnTo=settings')}
+              onClick={() => {
+                trackPlanEvent('upgrade_prompt_selected', 'settings_plan');
+                router.push('/upgrade?returnTo=settings');
+              }}
             >
               See plans
             </button>

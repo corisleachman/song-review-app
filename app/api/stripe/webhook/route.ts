@@ -1,6 +1,7 @@
 import { safeErrorDetails } from '@/lib/safeErrorDetails';
 import { NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabaseServer';
+import { logPlanEvent } from '@/lib/planEvents';
 import type { AccountPlan } from '@/lib/plans';
 import {
   getPendingReferralForAccount,
@@ -182,6 +183,16 @@ async function handleCheckoutSessionCompleted(event: { data: { object: unknown }
     accountId,
     stripeCustomerId,
     stripeSubscriptionId,
+    plan,
+  });
+
+  const ownerUserId = session.metadata?.owner_user_id;
+  await logPlanEvent({
+    event: 'checkout_completed',
+    context: 'checkout',
+    workspaceId: accountId,
+    userId: ownerUserId && /^[0-9a-f-]{36}$/i.test(ownerUserId) ? ownerUserId : null,
+    viewerRole: 'owner',
     plan,
   });
 }

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useDialogFocus } from '@/lib/useDialogFocus';
 import { type AccountPlan, isPlanAtLeast } from '@/lib/plans';
+import { useSettingsData } from '@/lib/settingsContext';
+import { trackPlanEvent } from '@/lib/planEventsClient';
 import styles from '../playlists.module.css';
 
 type Song = { id: string; title: string; status: string | null; position?: number };
@@ -27,6 +29,7 @@ function getPlaylistCoverValidationError(file: File) {
 }
 
 export default function ManagePlaylistPage() {
+  const { isOwner } = useSettingsData();
   const params = useParams<{ id: string }>();
   const id = (params?.id as string) ?? '';
   const [detail, setDetail] = useState<Detail | null>(null);
@@ -290,8 +293,17 @@ export default function ManagePlaylistPage() {
                 <div className={styles.embedLocked}>
                   <p className={styles.embedLockedMsg}>
                     Put this playlist on your own site with a branded player. Available on Pro and Studio.
+                    {!isOwner && ' Ask the workspace owner if you\u2019d like to use it.'}
                   </p>
-                  <Link href="/settings/plan" className={styles.embedUpgrade}>Upgrade to Pro</Link>
+                  {isOwner && (
+                    <Link
+                      href="/upgrade?plan=pro"
+                      className={styles.embedUpgrade}
+                      onClick={() => trackPlanEvent('upgrade_prompt_selected', 'playlist_embed', { targetPlan: 'pro' })}
+                    >
+                      Upgrade to Pro
+                    </Link>
+                  )}
                 </div>
               )}
             </div>

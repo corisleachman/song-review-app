@@ -40,6 +40,17 @@ function matchesActorName(author: string | null | undefined, actorNames: Set<str
   return normalized ? actorNames.has(normalized) : false;
 }
 
+// Best-effort: a failed usage read only hides the storage notice.
+async function readOwnerStorageBytes(workspaceId: string): Promise<number | null> {
+  const { data, error } = await supabaseServer
+    .from('accounts')
+    .select('storage_bytes_used')
+    .eq('id', workspaceId)
+    .maybeSingle();
+  if (error) return null;
+  return typeof data?.storage_bytes_used === 'number' ? data.storage_bytes_used : null;
+}
+
 export async function GET(req: NextRequest) {
   const timing = new RequestTiming();
 
@@ -68,13 +79,19 @@ export async function GET(req: NextRequest) {
       return respond({ error: 'Unauthenticated' }, 401);
     }
 
-    const { data: songs, error: songsError } = await timing.measure(
+    // Owners also get storage usage for the dashboard storage notice (B04).
+    // Read in parallel with songs so the dashboard needs no second request.
+    const isOwner = resolved.identity.membershipRole === 'owner';
+    const [{ data: songs, error: songsError }, storageBytesUsed] = await timing.measure(
       'songs',
-      async () => await supabaseServer
-        .from('songs')
-        .select('id, title, image_url, created_at, status')
-        .eq('account_id', resolved.identity.workspaceId)
-        .order('created_at', { ascending: false })
+      () => Promise.all([
+        supabaseServer
+          .from('songs')
+          .select('id, title, image_url, created_at, status')
+          .eq('account_id', resolved.identity.workspaceId)
+          .order('created_at', { ascending: false }),
+        isOwner ? readOwnerStorageBytes(resolved.identity.workspaceId) : Promise.resolve(null),
+      ])
     );
 
     if (songsError) throw songsError;
@@ -84,6 +101,7 @@ export async function GET(req: NextRequest) {
       identity: resolved.identity,
       workspace: {
         plan: resolved.bootstrap.workspace.plan,
+        storageBytesUsed,
       },
     };
 
