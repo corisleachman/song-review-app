@@ -2728,3 +2728,12 @@ See `TIER_SIGNUP_AND_UPGRADE_JOURNEY.md` for the route contract, acceptance crit
 - Follow-up 11 Dec (PR #217): the box now heads the comments column on wide screens (under the waveform on narrow ones), and Next is a three-line text box. Owner Preview pass; live 11 Dec.
 - Follow-up 11 Dec (PR #219): drag-and-drop shared priority order on `/snapshot` (new default "Priority" sort; mouse, touch and keyboard; any member). Migration `20261211170000_song_priority_order.sql` run on staging and Production. Owner Preview pass; live 11 Dec.
 - Follow-up 12 Dec (PR #221): the song page's mobile profile image opens the account menu (with Snapshot) instead of going straight to Settings. Owner Preview pass; live 12 Dec.
+
+## 2026-12-16 — B56 sync pack for music supervisors, phase 1 (PR #227)
+
+- Slice / change name: B56 private per-song sync pack (`/songs/[id]/sync` setup, public `/sync/[token]` page, workspace sync contact)
+- Status: Later, not a launch blocker. Phase 1 done: owner Preview pass on 16 Dec; migration `20261216180000_sync_packs.sql` live on staging and Production; merged and deployed to Production 16 Dec (route smoke check passed). A full owner-to-supervisor run on Production is still to do.
+- Outcome:
+  - an owner can send each supervisor their own switchable link to one page with the mix, WAV links, clearance details and a contact
+  - the owner sees views, plays and downloads per link
+- Queued: phase 2, Pro-only WAV uploads with a size cap counted in storage (fold the atomic event dedupe into that migration). Phase 3, more slots (TV mix, clean, a cappella, stems), zip download, link expiry, email on first download, R2 if download traffic grows.
