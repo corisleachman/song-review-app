@@ -360,19 +360,19 @@ table.sp td:nth-child(2) { font-weight: 800; }
 
           <div class="row between" style="padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg)">
             <div><div style="font-weight:700;font-size:14px">One-stop</div><div class="tiny">You can clear both master and publishing in one deal.</div></div>
-            <button class="switch" role="switch" aria-checked="true" aria-label="One-stop"></button>
+            <button class="switch" role="switch" aria-checked="true" aria-label="One-stop" id="oneStopSwitch"></button>
           </div>
 
           <div class="grid2">
             <div class="field"><label>Contact name</label><input class="input" value="Coris Leachman"></div>
-            <div class="field"><label>Contact email</label><input class="input" value="sync@song-room.live"></div>
+            <div class="field"><label>Contact email</label><input class="input" id="contactEmail" value="sync@song-room.live"></div>
           </div>
           <div class="field"><label>Lyrics (optional)</label><textarea class="input">Hold the light a little longer…</textarea></div>
           <div class="field"><label>Note to supervisors (optional)</label><textarea class="input">Cleared and ready. Alt edits (60s, 30s) on request.</textarea></div>
         </div>
 
         <div class="row" style="justify-content:flex-end;gap:8px">
-          <button class="btn ghost" data-go="sup">Preview page</button>
+          <button class="btn ghost" id="previewBtn">Preview page</button>
           <button class="btn primary" id="saveBtn">Save</button>
         </div>
       </div>
@@ -393,7 +393,7 @@ table.sp td:nth-child(2) { font-weight: 800; }
           <h1 class="display sup-title">Paper Lanterns</h1>
           <div class="sup-artist">Coris Leachman</div>
           <div class="chips">
-            <span class="chip onestop">✓ One-stop</span>
+            <span class="chip onestop" id="supOneStop">✓ One-stop</span>
             <span class="chip"><em>BPM</em>92</span>
             <span class="chip"><em>Key</em>D minor</span>
             <span class="chip"><em>Length</em>3:52</span>
@@ -460,8 +460,8 @@ Let the summer take its time…</div>
             <h4>Contact</h4>
             <div class="contact">
               <div class="name">Coris Leachman</div>
-              <div class="muted" style="font-size:13px">One-stop contact for master and publishing</div>
-              <a href="#" onclick="return false">sync@song-room.live</a>
+              <div class="muted" style="font-size:13px" id="supContactRole">One-stop contact for master and publishing</div>
+              <a href="#" onclick="return false" id="supEmail">sync@song-room.live</a>
             </div>
             <button class="btn primary" style="justify-self:start">Email about this track</button>
           </div>
@@ -494,7 +494,7 @@ Let the summer take its time…</div>
 
     <h3>How it fits what exists</h3>
     <ul>
-      <li>Today a song has one public link, <strong>/listen/[songId]</strong>, switched by <strong>is_public</strong> (owner only). It streams the latest version and never offers downloads to visitors.</li>
+      <li>On the v2 app (the <strong>clone-clean</strong> branch, not main), a song has one public link, <strong>/listen/[songId]</strong>, switched by <strong>is_public</strong> (owner only). It streams the latest version and never offers downloads to visitors.</li>
       <li>The sync pack is <strong>separate</strong>: its own URL (<strong>/sync/[token]</strong>, a random token, not the song id), its own on/off, and it works even when the song isn't public.</li>
       <li>Same owner-only rule as public sharing today.</li>
     </ul>
@@ -531,8 +531,26 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800); };
 
+async function copyText(text, okMsg) {
+  try {
+    if (!navigator.clipboard) throw new Error('no clipboard');
+    await navigator.clipboard.writeText(text);
+    toast(okMsg);
+  } catch (e) {
+    toast('Could not copy. Select and copy it by hand: ' + text.split('\n')[0]);
+  }
+}
+const packOn = () => $('#packSwitch').getAttribute('aria-checked') === 'true';
+function syncPreview() {
+  const one = $('#oneStopSwitch').getAttribute('aria-checked') === 'true';
+  $('#supOneStop').hidden = !one;
+  $('#supContactRole').textContent = one ? 'One-stop contact for master and publishing' : 'Contact for this track';
+  $('#supEmail').textContent = $('#contactEmail').value.trim() || '(no contact email)';
+}
+
 // Screens
 function go(name) {
+  if (name === 'sup') syncPreview();
   $$('.mock [data-screen]').forEach(b => b.setAttribute('aria-pressed', b.dataset.screen === name));
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === 'screen-' + name));
   $('#vpSeg').hidden = name !== 'sup';
@@ -540,7 +558,7 @@ function go(name) {
   window.scrollTo(0, 0);
 }
 $$('.mock [data-screen]').forEach(b => b.onclick = () => go(b.dataset.screen));
-$$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+$('#previewBtn').onclick = () => go(packOn() && links[0].on ? 'sup' : 'off');
 $$('[data-vp]').forEach(b => b.onclick = () => {
   $$('[data-vp]').forEach(x => x.setAttribute('aria-pressed', x === b));
   $('#sup').classList.toggle('mobile', b.dataset.vp === 'mob');
@@ -590,7 +608,7 @@ function renderLinks() {
       </div>
       <div class="stats">song-room.live/sync/${l.tok} · ${l.views} views · ${l.dls} downloads</div>
     </div>`).join('');
-  $$('[data-copy]').forEach(b => b.onclick = () => { navigator.clipboard?.writeText('https://song-room.live/sync/' + links[b.dataset.copy].tok).catch(()=>{}); toast('Link copied'); });
+  $$('[data-copy]').forEach(b => b.onclick = () => copyText('https://song-room.live/sync/' + links[b.dataset.copy].tok, 'Link copied'));
   $$('[data-toggle]').forEach(b => b.onclick = () => { const l = links[b.dataset.toggle]; l.on = !l.on; renderLinks(); toast(l.on ? `${l.who}'s link is on` : `${l.who}'s link is off`); });
 }
 renderLinks();
@@ -598,7 +616,7 @@ $('#addLink').onclick = () => {
   const v = $('#newLinkName').value.trim() || 'New link';
   const tok = Math.random().toString(36).slice(2, 10);
   links.push({ who: v, tok, views: 0, dls: 0, on: true });
-  $('#newLinkName').value = ''; renderLinks(); toast('Link created and copied');
+  $('#newLinkName').value = ''; renderLinks(); copyText('https://song-room.live/sync/' + tok, 'Link created and copied');
 };
 
 // Slot modes
@@ -657,6 +675,7 @@ let dlCount = 5;
 $$('.dl').forEach(d => $('button', d).onclick = () => {
   d.classList.add('done'); $('button', d).textContent = '✓ Downloaded';
   dlCount++; $('#stDl').textContent = dlCount;
+  links[0].dls++; renderLinks();
   const row = document.createElement('div');
   row.innerHTML = `<span><b>Sarah at Mophonics</b> downloaded ${d.dataset.dl}</span><span>Just now</span>`;
   $('#activity').prepend(row);
@@ -665,8 +684,8 @@ $$('.dl').forEach(d => $('button', d).onclick = () => {
 $('#dlAll').onclick = () => { $$('.dl:not(.done) button').forEach(b => b.click()); toast('All files downloading (one zip in a later phase)'); };
 $('#lyrToggle').onclick = () => { const l = $('#lyrics'); l.classList.toggle('open'); $('#lyrToggle').textContent = l.classList.contains('open') ? 'Show less' : 'Show all'; };
 $('#copyMeta').onclick = () => {
-  const txt = `Paper Lanterns — Coris Leachman\nBPM 92 · D minor · 3:52\nISRC GB-ABC-26-00071\nMaster: Coris Leachman (100%)\nPublishing: Self-published (100%)\nWriters: ` + writers.map(w => `${w.n} ${w.s}% (${w.p})`).join(', ') + `\nOne-stop: yes · Contact: sync@song-room.live`;
-  navigator.clipboard?.writeText(txt).catch(()=>{}); toast('Clearance details copied');
+  const txt = `Paper Lanterns — Coris Leachman\nBPM 92 · D minor · 3:52\nISRC GB-ABC-26-00071\nMaster: Coris Leachman (100%)\nPublishing: Self-published (100%)\nWriters: ` + writers.map(w => `${w.n} ${w.s}% (${w.p})`).join(', ') + `\nOne-stop: ${$('#oneStopSwitch').getAttribute('aria-checked') === 'true' ? 'yes' : 'no'} · Contact: ${$('#contactEmail').value.trim()}`;
+  copyText(txt, 'Clearance details copied');
 };
 
 go('owner');
