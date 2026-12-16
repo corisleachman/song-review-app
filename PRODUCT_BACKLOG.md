@@ -954,3 +954,14 @@ Requested 11 December 2026 by the owner, from an idea by Al. Built in PR #215.
 - Data: four nullable columns on `songs` (migration `20261211150000_song_handoff.sql`).
 - Priority order (PR #219): drag songs on `/snapshot` into a shared per-workspace priority list, the default "Priority" sort. Any member can reorder; `songs.priority_rank` (migration `20261211170000_song_priority_order.sql`).
 - Possible follow-ups (not scheduled): show the handoff on dashboard song cards; email someone when a song is passed to them.
+
+## B56. Sync pack for music supervisors
+
+Requested 16 December 2026 by the owner. Scope and wireframe: [wireframes/sync-pack.html](https://corisleachman.github.io/song-review-app/wireframes/sync-pack.html) on main.
+
+- Problem: supervisors expect one private page with the full mix WAV, the instrumental WAV and the clearance details. Today that means a Dropbox folder sent by hand, with no idea who opened it.
+- Phase 1 (this PR): owner-only `/songs/[id]/sync` setup page, reached from the Share dialog. Public `/sync/[token]` page (noindex) with a player, downloads, track details, writers and splits, one-stop flag, lyrics, note and contact. Named links, one per recipient, each switchable on its own; the pack switch turns them all off. WAV slots take a pasted Dropbox, Drive, WeTransfer, Box, OneDrive, iCloud or DISCO link. Every download goes through Song Room first so it's counted per link, then redirects. Views, plays and downloads count once per link per 10 minutes. No IP addresses stored.
+- Sync contact: a workspace setting (Settings → Workspace), defaulting to the owner's account email, used on every pack.
+- Decisions (owner, 16 Dec): uploads Pro only; named links from day one; no email gate.
+- Data: migration `20261216180000_sync_packs.sql` (four tables, service-role only, no client grants). Rollback in `supabase/rollback/`.
+- Phase 2: Pro WAV uploads with a size cap, counted in storage. Phase 3: more slots (TV mix, clean, a cappella, stems), zip download, link expiry, email on first download, Cloudflare R2 if download traffic grows.

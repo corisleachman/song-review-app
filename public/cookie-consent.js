@@ -4,6 +4,13 @@
   const MEASUREMENT_ID = 'G-8VW86YBN6C';
   const BANNER_ID = 'tsr-cookie-banner';
   const OPEN_SETTINGS_EVENT = 'tsr:open-cookie-settings';
+  // Pages whose URL is a bearer secret (sync pack links). GA sends the full
+  // page URL, so analytics never loads there and no banner is offered.
+  const NO_ANALYTICS_PATHS = [/^\/sync\//];
+
+  function isNoAnalyticsPage() {
+    return NO_ANALYTICS_PATHS.some((pattern) => pattern.test(window.location.pathname));
+  }
 
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function gtag() {
@@ -44,6 +51,8 @@
   }
 
   function loadAnalytics() {
+    if (isNoAnalyticsPage()) return;
+
     grantAnalyticsConsent();
 
     if (document.querySelector(`script[data-tsr-ga="${MEASUREMENT_ID}"]`)) {
@@ -99,6 +108,8 @@
   }
 
   function showBanner() {
+    if (isNoAnalyticsPage()) return;
+
     document.getElementById(BANNER_ID)?.remove();
 
     const banner = document.createElement('section');

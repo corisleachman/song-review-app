@@ -14,6 +14,7 @@ import { createClient } from '@/lib/supabase';
 import { formatTimestamp, getIdentity, clearAuth, clearIdentity } from '@/lib/auth';
 import { useDialogFocus } from '@/lib/useDialogFocus';
 import { getVersionDisplayLabel } from '@/lib/versionDisplay';
+import Link from 'next/link';
 import styles from './version.module.css';
 import WorkspaceSwitcher from '@/components/WorkspaceSwitcher';
 import AccountMenu from '@/components/AccountMenu';
@@ -3495,6 +3496,16 @@ function VersionPageInner() {
                       </div>
                     )}
                   </>
+                )}
+
+                {canManageSharing && (
+                  <Link href={`/songs/${songId}/sync`} className={`${styles.shareToggleRow} ${styles.shareSyncRow}`} onClick={closeShareDialog}>
+                    <div>
+                      <div className={styles.shareToggleName}>Sync pack</div>
+                      <div className={styles.shareToggleDesc}>A private download page for music supervisors, with WAVs and clearance details</div>
+                    </div>
+                    <span className={styles.shareSyncArrow} aria-hidden="true">→</span>
+                  </Link>
                 )}
               </div>
             </div>
