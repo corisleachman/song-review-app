@@ -2732,7 +2732,7 @@ See `TIER_SIGNUP_AND_UPGRADE_JOURNEY.md` for the route contract, acceptance crit
 ## 2026-12-16 — B56 sync pack for music supervisors, phase 1 (PR #227)
 
 - Slice / change name: B56 private per-song sync pack (`/songs/[id]/sync` setup, public `/sync/[token]` page, workspace sync contact)
-- Status: Later, not a launch blocker. Phase 1 done: owner Preview pass on 16 Dec; migration `20261216180000_sync_packs.sql` live on staging and Production; merged 16 Dec.
+- Status: Later, not a launch blocker. Phase 1 done: owner Preview pass on 16 Dec; migration `20261216180000_sync_packs.sql` live on staging and Production; merged and deployed to Production 16 Dec (route smoke check passed). A full owner-to-supervisor run on Production is still to do.
 - Outcome:
   - an owner can send each supervisor their own switchable link to one page with the mix, WAV links, clearance details and a contact
   - the owner sees views, plays and downloads per link
