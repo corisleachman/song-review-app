@@ -321,6 +321,8 @@ export default function SyncPackPage() {
         </section>
       )}
 
+      {/* Locked while saving so edits made mid-request aren't overwritten by the saved snapshot. */}
+      <fieldset className={styles.formGroup} disabled={saving}>
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>Files</h2>
         <div className={styles.slot}>
@@ -399,6 +401,8 @@ export default function SyncPackPage() {
         <label className={styles.field}><span>Lyrics (optional)</span><textarea className={styles.textarea} value={details.lyrics} onChange={e => update('lyrics', e.target.value)} maxLength={8000} rows={5} /></label>
         <label className={styles.field}><span>Note to supervisors (optional)</span><textarea className={styles.textarea} value={details.note} onChange={e => update('note', e.target.value)} maxLength={1000} rows={2} /></label>
       </section>
+
+      </fieldset>
 
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>Contact</h2>

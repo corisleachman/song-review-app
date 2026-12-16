@@ -73,6 +73,11 @@ test('sync track details are cleaned and writer splits must add up to 100', () =
   assert.equal(normalizeSyncDetails({ lyrics: 'x'.repeat(8001) }).ok, false);
   assert.equal(normalizeSyncDetails({ oneStop: 'yes' }).ok, false);
   assert.equal(normalizeSyncDetails([]).ok, false);
+  // A known subtotal over 100 is rejected even while a share is still blank.
+  assert.equal(normalizeSyncDetails({ writers: [{ name: 'A', share: 80 }, { name: 'B', share: 60 }, { name: 'C' }] }).ok, false);
+  // Long non-Latin lyrics that fit the character limit but not the database byte cap get a 400, not a 500.
+  assert.equal(normalizeSyncDetails({ lyrics: '\u4e2d'.repeat(7000) }).ok, false);
+  assert.equal(normalizeSyncDetails({ lyrics: '\u4e2d'.repeat(5000) }).ok, true);
 });
 
 test('sync download names are safe for every OS', () => {
@@ -117,4 +122,15 @@ test('sync pack tables are closed to client roles', () => {
     assert.match(migration, new RegExp(`revoke all on table public\\.${table} from anon, authenticated;`));
     assert.doesNotMatch(migration, new RegExp(`create policy[^;]*on public\\.${table}`, 'i'));
   }
+});
+
+test('sync pages keep their bearer token out of analytics and allow room for lyrics', () => {
+  const consent = read('public/cookie-consent.js');
+  assert.match(consent, /NO_ANALYTICS_PATHS = \[\/\^\\\/sync\\\/\/\]/);
+  assert.match(consent, /function loadAnalytics\(\) \{\n    if \(isNoAnalyticsPage\(\)\) return;/);
+  assert.match(consent, /function showBanner\(\) \{\n    if \(isNoAnalyticsPage\(\)\) return;/);
+  const route = read('app/api/songs/[songId]/sync-pack/route.ts');
+  assert.match(route, /readCollaborationInput\(req, SYNC_PACK_BODY_LIMIT\)/);
+  const owner = read('lib/syncPackOwner.ts');
+  assert.doesNotMatch(owner, /\.limit\(2000\)/);
 });

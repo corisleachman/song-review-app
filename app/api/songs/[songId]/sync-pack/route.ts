@@ -24,6 +24,8 @@ export async function GET(_req: NextRequest, props: { params: Promise<{ songId: 
   }
 }
 
+const SYNC_PACK_BODY_LIMIT = 48 * 1024;
+
 export async function PUT(req: NextRequest, props: { params: Promise<{ songId: string }> }) {
   const { songId } = await props.params;
   try {
@@ -31,7 +33,9 @@ export async function PUT(req: NextRequest, props: { params: Promise<{ songId: s
     const owner = await requireOwnerSong(songId);
     if ('error' in owner) return owner.error;
 
-    const body = await readCollaborationInput(req);
+    // Lyrics (8,000 characters, up to 4 bytes each) plus 12 writers need more
+    // room than the 16 KiB collaboration default.
+    const body = await readCollaborationInput(req, SYNC_PACK_BODY_LIMIT);
     if (!body) return NextResponse.json({ error: 'Invalid sync pack details.' }, { status: 400 });
 
     if (body.enabled !== undefined && typeof body.enabled !== 'boolean') {

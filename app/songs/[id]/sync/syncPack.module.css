@@ -84,3 +84,11 @@ select.input option { background: #1A1414; }
   .writer > :nth-child(4) { display: none; }
   .saveBar { bottom: 84px; }
 }
+
+.formGroup {
+  display: contents;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
