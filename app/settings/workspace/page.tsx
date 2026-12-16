@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSettingsData, useSettingsActions } from '@/lib/settingsContext';
 import styles from '../settings.module.css';
 
@@ -21,6 +21,56 @@ export default function WorkspacePage() {
   const [notifSaving, setNotifSaving] = useState(false);
   const [notifNotice, setNotifNotice] = useState<string | null>(null);
   const [notifError, setNotifError] = useState<string | null>(null);
+
+  const [syncName, setSyncName] = useState('');
+  const [syncEmail, setSyncEmail] = useState('');
+  const [syncDefaultEmail, setSyncDefaultEmail] = useState('');
+  const [syncLoaded, setSyncLoaded] = useState(false);
+  const [syncSaving, setSyncSaving] = useState(false);
+  const [syncNotice, setSyncNotice] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (loading || !isOwner) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch('/api/workspace/sync-contact', { cache: 'no-store' });
+        const json = await res.json().catch(() => ({}));
+        if (cancelled) return;
+        if (!res.ok) { setSyncError(json.error ?? 'Could not load the sync contact.'); return; }
+        setSyncName(json.name ?? '');
+        setSyncEmail(json.email ?? '');
+        setSyncDefaultEmail(json.defaultEmail ?? '');
+        setSyncLoaded(true);
+      } catch {
+        if (!cancelled) setSyncError('Could not load the sync contact.');
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [loading, isOwner]);
+
+  const handleSaveSyncContact = async () => {
+    setSyncError(null);
+    setSyncNotice(null);
+    setSyncSaving(true);
+    try {
+      const res = await fetch('/api/workspace/sync-contact', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: syncName, email: syncEmail }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) { setSyncError(json.error ?? 'Could not save the sync contact.'); return; }
+      setSyncName(json.name ?? '');
+      setSyncEmail(json.email ?? '');
+      setSyncNotice('Saved. Every sync pack now shows this contact.');
+    } catch {
+      setSyncError('Could not save the sync contact.');
+    } finally {
+      setSyncSaving(false);
+    }
+  };
 
   const currentName = workspaceName || 'Your workspace';
 
@@ -223,6 +273,51 @@ export default function WorkspacePage() {
           )}
         </div>
       </div>
+      {/* ── Sync contact ── */}
+      {isOwner && (
+        <div className={styles.settingsBlock}>
+          <div className={styles.blockLabel}>
+            <h3>Sync contact</h3>
+            <p>Shown on every sync pack, so music supervisors know who to talk to. Leave the email empty to use {syncDefaultEmail || 'your account email'}.</p>
+          </div>
+          <div className={styles.blockControl}>
+            <div className={styles.inlineForm}>
+              <input
+                type="text"
+                value={syncName}
+                onChange={e => { setSyncName(e.target.value); setSyncError(null); setSyncNotice(null); }}
+                className={styles.textInput}
+                placeholder="Name (optional)"
+                maxLength={80}
+                disabled={!syncLoaded || syncSaving}
+                aria-label="Sync contact name"
+              />
+            </div>
+            <div className={styles.inlineForm}>
+              <input
+                type="email"
+                value={syncEmail}
+                onChange={e => { setSyncEmail(e.target.value); setSyncError(null); setSyncNotice(null); }}
+                className={styles.textInput}
+                placeholder={syncDefaultEmail || 'sync@yourband.com'}
+                maxLength={254}
+                disabled={!syncLoaded || syncSaving}
+                aria-label="Sync contact email"
+              />
+              <button
+                type="button"
+                className={styles.actionButton}
+                onClick={() => void handleSaveSyncContact()}
+                disabled={!syncLoaded || syncSaving}
+              >
+                {syncSaving ? 'Saving…' : 'Save'}
+              </button>
+            </div>
+            {syncError && <p className={styles.blockError}>{syncError}</p>}
+            {syncNotice && <p className={styles.blockNotice}>{syncNotice}</p>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

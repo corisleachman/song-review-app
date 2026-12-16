@@ -28,11 +28,13 @@ export async function middleware(request: NextRequest) {
   const isSignupRoute = pathname.startsWith('/signup/');
   const isReferralRoute = pathname.startsWith('/r/');
   const isListenRoute = pathname.startsWith('/listen/');
+  // Sync packs are opened by music supervisors without an account.
+  const isSyncRoute = pathname.startsWith('/sync/');
   const isEmbedRoute = pathname.startsWith('/embed/');
   const isBlogRoute = pathname.startsWith('/blog');
   
   // Check if path is public
-  if (publicRoutes.includes(pathname) || isInviteRoute || isSignupRoute || isReferralRoute || isListenRoute || isEmbedRoute || isBlogRoute) {
+  if (publicRoutes.includes(pathname) || isInviteRoute || isSignupRoute || isReferralRoute || isListenRoute || isSyncRoute || isEmbedRoute || isBlogRoute) {
     return NextResponse.next();
   }
   
